@@ -13,6 +13,7 @@ export class Schermo {
     this.tela.width = w; this.tela.height = h;
     this.tex = new THREE.CanvasTexture(this.tela);
     this.tex.colorSpace = THREE.SRGBColorSpace;
+    this.tex.flipY = false; // come le texture glTF: le UV di Blender sono già nel verso giusto
     let seme = 11;
     const caso = () => ((seme = (seme * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 26; i++) this.nodi.push({ x: 40 + caso() * (w - 80), y: 30 + caso() * (h - 60) });

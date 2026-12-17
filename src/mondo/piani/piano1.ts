@@ -21,6 +21,6 @@ export async function costruisci(renderer: THREE.WebGLRenderer): Promise<THREE.G
   robot.gruppo.position.set(-2.0, 1.55, 5.0);
   gruppo.add(robot.gruppo);
   luci(gruppo, [[-4, 4.5, 2], [4, 4.5, 2], [0, 4.5, -4]]);
-  const ciano = new THREE.PointLight(0x5ccbf0, 5, 8, 2); ciano.position.set(0, 2.2, 3); gruppo.add(ciano);
+  const ciano = new THREE.PointLight(0x5ccbf0, 2.5, 7, 2); ciano.position.set(0, 2.2, 3); gruppo.add(ciano);
   return gruppo;
 }

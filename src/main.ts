@@ -31,8 +31,8 @@ async function avvia() {
 
   montaCielo(scena, motore.renderer);
   scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
-  scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 1.1));
-  const sole = new THREE.DirectionalLight(0xfff0dd, 2.0);
+  scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 0.75));
+  const sole = new THREE.DirectionalLight(0xfff0dd, 1.6);
   sole.position.set(30, 50, 35);
   sole.castShadow = true;
   sole.shadow.mapSize.set(2048, 2048);

@@ -18,6 +18,7 @@ function texturaFinestre() {
   const t = new THREE.CanvasTexture(c);
   t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
   t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
@@ -38,7 +39,7 @@ export async function caricaEdificio(): Promise<THREE.Object3D> {
       // ogni lato con un disegno diverso: si sposta la texture in base alla posizione
       finestre.repeat.set(1, 1);
     }
-    if (mat.name === 'logo_luce') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 2.2; }
+    if (mat.name === 'logo_luce') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 0.75; }
     if (mat.name === 'testa_vetro') { mat.color.set(0x0c2650); mat.roughness = 0.12; mat.metalness = 0.6; }
   });
   return g;

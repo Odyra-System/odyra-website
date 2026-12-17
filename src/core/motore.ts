@@ -27,6 +27,7 @@ export class Motore {
     this.renderer = new THREE.WebGLRenderer({ antialias: profilo.antialias, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.AgXToneMapping;
+    this.renderer.toneMappingExposure = 0.9;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.applicaProfilo(profilo);
     contenitore.appendChild(this.renderer.domElement);
@@ -42,7 +43,7 @@ export class Motore {
       const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: p.antialias ? 4 : 0 });
       this.composer = new EffectComposer(this.renderer, rt);
       this.composer.addPass(new RenderPass(this.scena, this.camera));
-      this.bagliore = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.42, 0.35, 0.92);
+      this.bagliore = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.32, 0.3, 1.0);
       this.composer.addPass(this.bagliore);
       this.composer.addPass(new OutputPass());
     }

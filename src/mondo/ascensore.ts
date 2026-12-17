@@ -10,6 +10,7 @@ class Display {
     this.tela.width = 128; this.tela.height = 52;
     this.tex = new THREE.CanvasTexture(this.tela);
     this.tex.colorSpace = THREE.SRGBColorSpace;
+    this.tex.flipY = false; // come le texture glTF: senza, i numeri escono capovolti
     this.disegna(0, 0);
   }
   disegna(piano: number, verso: -1 | 0 | 1) {
@@ -42,8 +43,8 @@ export class Ascensore {
       m.receiveShadow = true;
       const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
       for (const mat of mats) {
-        if (mat.name === 'luce_ciano') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 1.6; }
-        if (mat.name === 'luce_bianca') { mat.emissive.set(0xeaf4ff); mat.emissiveIntensity = 1.2; }
+        if (mat.name === 'luce_ciano') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 1.1; }
+        if (mat.name === 'luce_bianca') { mat.emissive.set(0xeaf4ff); mat.emissiveIntensity = 0.7; }
         if (mat.name === 'display') { mat.emissive.set(0xffffff); mat.emissiveMap = a.display.tex; mat.emissiveIntensity = 1.3; }
       }
     });
@@ -53,7 +54,7 @@ export class Ascensore {
       a.porte.push(p);
     }
     a.gruppo.add(s);
-    const luce = new THREE.PointLight(0xdff6ff, 5, 6, 2);
+    const luce = new THREE.PointLight(0xdff6ff, 2.5, 5, 2);
     luce.position.set(0, 2.3, -8.6);
     a.gruppo.add(luce);
     a.gruppo.name = 'ascensore';

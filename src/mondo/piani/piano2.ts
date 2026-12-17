@@ -11,9 +11,9 @@ export async function costruisci(renderer: THREE.WebGLRenderer): Promise<THREE.G
   robot.gruppo.position.set(0, 1.75, 6.5);
   gruppo.add(robot.gruppo);
   // un faro dall'alto sul palco, il resto in penombra
-  const faro = new THREE.SpotLight(0xeaf4ff, 22, 14, Math.PI / 7, 0.5, 1.5);
+  const faro = new THREE.SpotLight(0xeaf4ff, 12, 14, Math.PI / 7, 0.6, 1.5);
   faro.position.set(0, 5.8, 4.5); faro.target.position.set(0, 0.4, 6.5);
   gruppo.add(faro, faro.target);
-  luci(gruppo, [[-6, 5.5, 0], [6, 5.5, 0]], 0x5ccbf0, 3);
+  luci(gruppo, [[-6, 5.5, 0], [6, 5.5, 0]], 0x5ccbf0, 2);
   return gruppo;
 }
