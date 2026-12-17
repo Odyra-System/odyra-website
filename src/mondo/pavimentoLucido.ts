@@ -5,6 +5,9 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 
+// acceso o spento secondo il profilo grafico (main.ts lo aggiorna quando il profilo cambia)
+export const statoRiflessi = { attivi: false };
+
 export interface Zona { x: number; z: number; r: number } // cerchi dove il riflesso non va (es. tappeti)
 
 const shader = {
@@ -65,5 +68,6 @@ export function pavimentoLucido(larghezza: number, profondita: number, centro: T
   r.position.copy(centro);
   r.name = 'pavimento_lucido';
   r.userData.riflesso = true;
+  r.visible = statoRiflessi.attivi;
   return r;
 }

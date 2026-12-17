@@ -14,6 +14,7 @@ import { pannelloProva } from './ui/provaRobot';
 import { caricaEdificio } from './mondo/edificio';
 import { montaCielo } from './mondo/cielo';
 import { caricaReception } from './mondo/reception';
+import { statoRiflessi } from './mondo/pavimentoLucido';
 
 const parametri = new URLSearchParams(location.search);
 
@@ -26,6 +27,7 @@ async function avvia() {
   const profilo = profiloIniziale(gl);
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   document.documentElement.classList.add('con-3d');
+  statoRiflessi.attivi = profilo.riflessi;
   const motore = new Motore(document.getElementById('scena')!, profilo);
   const { scena } = motore;
 
@@ -55,7 +57,7 @@ async function avvia() {
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
   Robottino.sguardo = motore.camera.position;
-  const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), caricaReception(profilo.riflessi)]);
+  const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), caricaReception()]);
   terra.gruppo.add(edificio, reception);
   robot.gruppo.position.set(-4, 1.8, -2.5);
   robot.ridotto = regista.movimentoRidotto;
@@ -88,6 +90,7 @@ async function avvia() {
   const adattatore = new Adattatore(profilo, (p, dpr) => {
     motore.applicaProfilo(p); motore.impostaDpr(dpr);
     // i riflessi veri costano un secondo disegno: si spengono quando il profilo scende
+    statoRiflessi.attivi = p.riflessi;
     motore.scena.traverse((o) => { if (o.userData.riflesso) o.visible = p.riflessi; });
   });
   const tempi: number[] = [];

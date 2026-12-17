@@ -5,7 +5,11 @@ import { Robottino } from '../../personaggio/robottino';
 
 export async function costruisci(renderer: THREE.WebGLRenderer): Promise<THREE.Group> {
   const [{ gruppo }, robot] = await Promise.all([
-    caricaPiano('/modelli/piano2.glb', 'piano-2', 'voce'),
+    caricaPiano('/modelli/piano2.glb', 'piano-2', 'voce', {
+      luce: '/modelli/luce_piano2.webp',
+      colori: { pareti_scure: 0x0c121c, pavimento_scuro: 0x1f232a, soffitto_scuro_p2: 0x080d16 },
+      lucido: 0.5,
+    }),
     Robottino.crea(renderer, 0.65, { cuffie: false, orbita: true }),
   ]);
   robot.gruppo.position.set(0, 1.75, 6.5);

@@ -6,7 +6,11 @@ import { registra } from '../../core/animati';
 
 export async function costruisci(renderer: THREE.WebGLRenderer): Promise<THREE.Group> {
   const [{ gruppo, scena }, robot] = await Promise.all([
-    caricaPiano('/modelli/piano1.glb', 'piano-1', 'rete'),
+    caricaPiano('/modelli/piano1.glb', 'piano-1', 'rete', {
+      luce: '/modelli/luce_piano1.webp',
+      colori: { pareti: 0x151c28, pavimento: 0x2b3039, soffitto_scuro: 0x0b1322 },
+      lucido: 0.4, zone: [{ x: -5.5, z: 7.0, r: 2.4 }], // niente riflesso sul tappeto del salottino
+    }),
     Robottino.crea(renderer, 0.5, { cuffie: false, aureola: true }),
   ]);
   // il logo sopra il tavolo gira piano
