@@ -6,12 +6,13 @@ import { anima, attendi, facile, Gettone, Annullato } from '../core/anima';
 import { Ascensore, impostaPorte } from '../mondo/ascensore';
 import type { PianoTerra } from '../mondo/provvisorio/terra';
 import { libera } from '../mondo/provvisorio/kit';
+import { dimentica } from '../core/animati';
 import type { Overlay } from '../ui/overlay';
 
-type Modulo = { costruisci: () => THREE.Group };
+type Modulo = { costruisci: (r: THREE.WebGLRenderer) => THREE.Group | Promise<THREE.Group> };
 const CARICATORI: Record<number, () => Promise<Modulo>> = {
-  1: () => import('../mondo/provvisorio/piano1'),
-  2: () => import('../mondo/provvisorio/piano2'),
+  1: () => import('../mondo/piani/piano1'),
+  2: () => import('../mondo/piani/piano2'),
 };
 
 const v = (a: Vec3) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -53,7 +54,7 @@ export class Regista {
       p = (async () => {
         if (this.ritardoProva) await new Promise((r) => setTimeout(r, this.ritardoProva));
         const mod = await CARICATORI[n]();
-        const grp = mod.costruisci();
+        const grp = await mod.costruisci(this.m.renderer);
         grp.visible = false;
         this.m.scena.add(grp);
         // compila gli shader prima di mostrarlo: niente scatti all'apertura delle porte
@@ -71,10 +72,11 @@ export class Regista {
     for (const [k, g] of this.piani) {
       g.visible = k === n;
       if (k !== 0 && k !== n) { // libera la memoria della GPU dei piani lasciati
-        this.m.scena.remove(g); libera(g); this.piani.delete(k);
+        this.m.scena.remove(g); dimentica(g); libera(g); this.piani.delete(k);
       }
     }
     this.piano = n;
+    this.asc.indica(n);
     this.m.richiediRender();
   }
 
@@ -174,6 +176,7 @@ export class Regista {
         (async () => { await attendi(this.m, 0.25, g); await anima(this.m, 0.7, (t) => this.asc.imposta(1 - facile(t)), g); })(),
       ]);
       this.ui.mostraPiano(meta.piano);
+      this.asc.indica(this.piano, meta.piano);
       const lento = setTimeout(() => this.ui.pianoLento(), 2500);
       try {
         await Promise.all([caricamento, attendi(this.m, 1.1, new Gettone())]);

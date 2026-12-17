@@ -44,10 +44,6 @@ export function guscioStanza(g: THREE.Group, alt = 5) {
   g.add(scatola([-10.3, 0, -7], [-10, alt, 10], MAT.muro));
   g.add(scatola([10, 0, -7], [10.3, alt, 10], MAT.muro));
   muroConApertura(g, -7, -1.1, 1.1, 2.6, alt);
-  // cornice luminosa dell'ascensore
-  g.add(scatola([-1.25, 0, -6.84], [-1.1, 2.75, -6.8], MAT.ciano, false));
-  g.add(scatola([1.1, 0, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
-  g.add(scatola([-1.25, 2.6, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
 }
 
 // Segnaposto del robottino: sfera con due occhi. PROVVISORIO.

@@ -9,6 +9,7 @@ import { Router } from './nav/router';
 import { Overlay } from './ui/overlay';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
 import { Robottino, type Stato } from './personaggio/robottino';
+import { passoAnimati } from './core/animati';
 import { pannelloProva } from './ui/provaRobot';
 import { caricaEdificio } from './mondo/edificio';
 import { montaCielo } from './mondo/cielo';
@@ -40,7 +41,7 @@ async function avvia() {
 
   const terra = costruisciTerra();
   scena.add(terra.gruppo);
-  const ascensore = new Ascensore();
+  const ascensore = await Ascensore.crea();
   scena.add(ascensore.gruppo);
 
   const ui = new Overlay();
@@ -53,6 +54,7 @@ async function avvia() {
   new Router(regista);
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
+  Robottino.sguardo = motore.camera.position;
   const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), caricaReception()]);
   terra.gruppo.add(edificio, reception);
   robot.gruppo.position.set(-4, 1.8, -2.5);
@@ -62,14 +64,11 @@ async function avvia() {
   const ASCENSORE = new THREE.Vector3(0, 1.6, -1.5); // davanti all'ascensore: si gira di tre quarti, senza voltare le spalle
   let fineGuida = 0;
   let suFotoRobot: ((dt: number) => void) | null = null;
-  const animaRobot = (dt: number) => {
-    if (!robot.visibile()) return true; // fuori scena: il motore torna a riposo
+  robot.prePasso = (dt) => {
     if (fineGuida && performance.now() > fineGuida) { fineGuida = 0; robot.stato = 'riposo'; robot.bersaglio = motore.camera.position; }
     suFotoRobot?.(dt);
-    robot.aggiorna(dt);
-    return false;
   };
-  const svegliaRobot = () => motore.aggiungi(animaRobot);
+  const svegliaRobot = () => motore.aggiungi(passoAnimati); // robottini, schermi, ologrammi visibili
   const impostaStato = (s: Stato) => {
     fineGuida = 0;
     robot.stato = s;

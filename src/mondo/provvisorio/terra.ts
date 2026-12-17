@@ -13,10 +13,7 @@ export function costruisciTerra(): PianoTerra {
   g.add(scatola([-14, -0.05, 10], [14, 0.02, 30], MAT.muroScuro, false));
 
   // la reception (pavimento, pareti, vetrata, banco, arredi) è il modello vero: src/mondo/reception.ts
-  // cornice ciano dell'ascensore: resta qui finché non si rifà l'ascensore
-  g.add(scatola([-1.25, 0, -6.84], [-1.1, 2.75, -6.8], MAT.ciano, false));
-  g.add(scatola([1.1, 0, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
-  g.add(scatola([-1.25, 2.6, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
+  // la cornice dell'ascensore è nel modello dell'ascensore (src/mondo/ascensore.ts)
 
   // porte d'ingresso scorrevoli
   const porte: THREE.Object3D[] = [];

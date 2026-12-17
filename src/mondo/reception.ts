@@ -19,7 +19,7 @@ export async function caricaReception(): Promise<THREE.Object3D> {
       }
       if (mat.name === 'luce_ciano') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 1.6; }
       if (mat.name === 'luce_bianca') { mat.emissive.set(0xeaf4ff); mat.emissiveIntensity = 0.7; }
-      if (mat.name === 'pavimento') { mat.roughness = 0.18; mat.envMapIntensity = 3; }
+      if (mat.name === 'pavimento') { mat.roughness = 0.25; mat.envMapIntensity = 1.2; }
     }
     if (['banco', 'colonne', 'divani', 'vasi', 'piante', 'tavolo'].includes(m.name)) m.castShadow = true;
   });

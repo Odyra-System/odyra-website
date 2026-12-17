@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { registra } from '../core/animati';
 
 export type Stato = 'riposo' | 'ascolta' | 'pensa' | 'parla' | 'guida';
 export const STATI: Stato[] = ['riposo', 'ascolta', 'pensa', 'parla', 'guida'];
@@ -35,6 +36,8 @@ const versoAngolo = (a: number, b: number, k: number, dt: number) => {
   return a + d * (1 - Math.exp(-k * dt));
 };
 
+export interface Opzioni { cuffie?: boolean; aureola?: boolean; orbita?: boolean }
+
 interface Pezzo { o: THREE.Object3D; base: THREE.Vector3; scala: THREE.Vector3 }
 
 export class Robottino {
@@ -49,6 +52,9 @@ export class Robottino {
   livello = 0;                          // 0..1, volume della voce (da fuori)
   bersaglio: THREE.Vector3 | null = null; // dove guarda; null = davanti a sé
   ridotto = false;                      // movimento ridotto: niente galleggiamento ampio
+  prePasso: ((dt: number) => void) | null = null; // logica in più (es. la receptionist)
+  static sguardo: THREE.Vector3 | null = null;   // di solito la telecamera: tutti ti guardano
+  private orbita: THREE.Object3D | null = null;
 
   private t = Math.random() * 10;
   private prossimoBattito = 2;
@@ -58,7 +64,7 @@ export class Robottino {
   private prossimoSguardo = 1;
   private sc = { ox: 1, oy: 1, bx: 1, by: 1, luce: 1.6, incl: 0, alt: 0 };
 
-  static async crea(renderer: THREE.WebGLRenderer, raggio = 0.45) {
+  static async crea(renderer: THREE.WebGLRenderer, raggio = 0.45, op: Opzioni = {}) {
     const r = new Robottino();
     const sorgente = await caricaModello();
     const m = sorgente.clone(true);
@@ -87,6 +93,21 @@ export class Robottino {
     r.occhi = [pezzo('occhio_s'), pezzo('occhio_d')];
     r.bocca = pezzo('bocca');
     r.anelli = ['anello_s', 'anello_d'].map((n) => m.getObjectByName(n)!);
+    if (op.cuffie === false) {
+      for (const n of ['archetto', 'microfono', 'mic_punta', 'padiglione_s', 'padiglione_d', 'anello_s', 'anello_d'])
+        m.getObjectByName(n)!.visible = false;
+      r.anelli = [];
+    }
+    if (op.aureola) { // anello luminoso sopra la testa: lo specialista della tecnologia
+      const a = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 10, 64), r.luce);
+      a.rotation.x = Math.PI / 2; a.position.y = 1.32; m.add(a); r.anelli.push(a);
+    }
+    if (op.orbita) { // anello che gli gira intorno: il robot della experience room
+      const o = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.022, 8, 96), r.luce);
+      o.rotation.set(Math.PI / 2 - 0.35, 0, 0.2); m.add(o); r.orbita = o;
+    }
+    r.bersaglio = Robottino.sguardo;
+    registra(r.gruppo, (dt) => { r.prePasso?.(dt); r.aggiorna(dt); });
     m.scale.setScalar(raggio);
     r.corpo.add(m);
     r.gruppo.add(r.corpo);
@@ -139,7 +160,8 @@ export class Robottino {
     this.luce.emissiveIntensity = sc.luce;
     // anelli delle cuffie: girano piano, più in fretta quando pensa
     const giro = s === 'pensa' ? 3 : 0.4;
-    for (const a of this.anelli) a.rotation.x += dt * giro;
+    for (const a of this.anelli) a.rotation.z += dt * giro;
+    if (this.orbita) this.orbita.rotation.z += dt * (s === 'parla' ? 1.6 : 0.5);
 
     // galleggiamento e inclinazione
     const amp = this.ridotto ? 0.008 : s === 'guida' ? 0.05 : 0.035;

@@ -38,8 +38,8 @@ export const PUNTI: Record<string, Punto> = {
   cabina: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, -12], fov: 62 },
   cabina_girata: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, 0], fov: 62 },
   asc_uscita: { pos: [0, 1.7, -4], guarda: [0, 1.6, 4], fov: 60 },
-  tecnologia: { pos: [-1.5, 1.7, 1], guarda: [2, 1.5, 8], fov: 58 },
-  experience: { pos: [0, 2.3, 0.5], guarda: [0, 1.2, 6.5], fov: 55 },
+  tecnologia: { pos: [-3.5, 1.75, 0.5], guarda: [-1.5, 1.65, 6], fov: 58 },
+  experience: { pos: [0, 2.5, -2.2], guarda: [0, 1.7, 6.5], fov: 55 },
 };
 
 export const CATENA_TERRA = ['esterno', 'porta_fuori', 'porta_dentro', 'reception', 'asc_fronte', 'cabina'];
