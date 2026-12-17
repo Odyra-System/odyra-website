@@ -45,6 +45,9 @@ export class Ascensore {
       for (const mat of mats) {
         if (mat.name === 'luce_ciano') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 1.1; }
         if (mat.name === 'luce_bianca') { mat.emissive.set(0xeaf4ff); mat.emissiveIntensity = 0.7; }
+        // acciaio spazzolato per portale, porte e pulsantiera; cabina blu notte (concept 17/12)
+        if (['ceramica', 'porte', 'acciaio'].includes(mat.name)) { mat.color.set(0xc4cad3); mat.metalness = 1; mat.roughness = 0.3; mat.envMapIntensity = 0.55; }
+        if (mat.name === 'cabina_pannelli') { mat.color.set(0x111d31); mat.roughness = 0.4; mat.metalness = 0.3; }
         if (mat.name === 'display') { mat.emissive.set(0xffffff); mat.emissiveMap = a.display.tex; mat.emissiveIntensity = 1.3; }
       }
     });

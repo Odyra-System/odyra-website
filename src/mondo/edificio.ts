@@ -23,6 +23,8 @@ function texturaFinestre() {
   return t;
 }
 
+const SCALA_LOGO = 0.62;
+
 export async function caricaEdificio(): Promise<THREE.Object3D> {
   const g = (await new GLTFLoader().loadAsync('/modelli/edificio.glb')).scene;
   g.name = 'edificio';
@@ -42,5 +44,14 @@ export async function caricaEdificio(): Promise<THREE.Object3D> {
     if (mat.name === 'logo_luce') { mat.emissive.set(0x5ccbf0); mat.emissiveIntensity = 0.75; }
     if (mat.name === 'testa_vetro') { mat.color.set(0x0c2650); mat.roughness = 0.12; mat.metalness = 0.6; }
   });
+  // Il logo in cima (testa + insegna) è ridotto qui, attorno alla sua base sul tetto,
+  // così resta proporzionato alla torre senza rifare il modello (richiesta di Riccardo, 17/12).
+  const perno = new THREE.Vector3(0, 40, 10);
+  for (const nome of ['logo', 'testa']) {
+    const o = g.getObjectByName(nome);
+    if (!o) continue;
+    o.position.sub(perno).multiplyScalar(SCALA_LOGO).add(perno);
+    o.scale.multiplyScalar(SCALA_LOGO);
+  }
   return g;
 }

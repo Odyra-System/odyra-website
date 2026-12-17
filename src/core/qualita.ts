@@ -1,11 +1,11 @@
 // Profili grafici e adattamento in base ai tempi reali dei fotogrammi.
 export type NomeProfilo = 'HIGH' | 'MEDIUM' | 'LOW';
-export interface Profilo { nome: NomeProfilo; dprMax: number; ombre: boolean; antialias: boolean; bagliore: boolean }
+export interface Profilo { nome: NomeProfilo; dprMax: number; ombre: boolean; antialias: boolean; bagliore: boolean; riflessi: boolean }
 
 export const PROFILI: Record<NomeProfilo, Profilo> = {
-  HIGH: { nome: 'HIGH', dprMax: 2, ombre: true, antialias: true, bagliore: true },
-  MEDIUM: { nome: 'MEDIUM', dprMax: 1.5, ombre: false, antialias: true, bagliore: true },
-  LOW: { nome: 'LOW', dprMax: 1, ombre: false, antialias: false, bagliore: false },
+  HIGH: { nome: 'HIGH', dprMax: 2, ombre: true, antialias: true, bagliore: true, riflessi: true },
+  MEDIUM: { nome: 'MEDIUM', dprMax: 1.5, ombre: false, antialias: true, bagliore: true, riflessi: false },
+  LOW: { nome: 'LOW', dprMax: 1, ombre: false, antialias: false, bagliore: false, riflessi: false },
 };
 const ORDINE: NomeProfilo[] = ['LOW', 'MEDIUM', 'HIGH'];
 
