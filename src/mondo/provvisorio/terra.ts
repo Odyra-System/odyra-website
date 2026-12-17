@@ -1,6 +1,6 @@
 // PROVVISORIO: esterno e piano terra (reception). Resta sempre in memoria: è il punto d'arrivo.
 import * as THREE from 'three';
-import { MAT, scatola, muroConApertura, robottino } from './kit';
+import { MAT, scatola, muroConApertura } from './kit';
 
 export interface PianoTerra { gruppo: THREE.Group; porte: THREE.Object3D[] }
 
@@ -30,9 +30,8 @@ export function costruisciTerra(): PianoTerra {
   for (const s of [-1, 1]) g.add(scatola([s * 2 - 0.9, 35.2, 6], [s * 2 + 0.9, 37, 6.2], MAT.ciano, false));
   for (let z = 7; z < 34; z += 3) g.add(scatola([-8.6, z, 9.0], [8.6, z + 0.3, 9.2], MAT.ciano, false));
 
-  // banco e receptionist
+  // banco della reception (il robottino vero lo monta main.ts, dal modello di Blender)
   g.add(scatola([-6.2, 0, -2.2], [-1.8, 1.1, -1.4], MAT.muroScuro));
-  const r = robottino(-4, 1.75, -2.4); r.rotation.y = 0.35; g.add(r);
 
   // porte d'ingresso scorrevoli
   const porte: THREE.Object3D[] = [];

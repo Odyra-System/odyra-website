@@ -8,6 +8,8 @@ import { Regista } from './camera/regista';
 import { Router } from './nav/router';
 import { Overlay } from './ui/overlay';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
+import { Robottino, type Stato } from './personaggio/robottino';
+import { pannelloProva } from './ui/provaRobot';
 
 const parametri = new URLSearchParams(location.search);
 
@@ -47,6 +49,39 @@ async function avvia() {
   };
   new Router(regista);
 
+  // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
+  const robot = await Robottino.crea(motore.renderer, 0.55);
+  robot.gruppo.position.set(-4, 1.8, -2.5);
+  robot.ridotto = regista.movimentoRidotto;
+  robot.bersaglio = motore.camera.position;
+  terra.gruppo.add(robot.gruppo);
+  const ASCENSORE = new THREE.Vector3(0, 1.6, -1.5); // davanti all'ascensore: si gira di tre quarti, senza voltare le spalle
+  let fineGuida = 0;
+  let suFotoRobot: ((dt: number) => void) | null = null;
+  const animaRobot = (dt: number) => {
+    if (!robot.visibile()) return true; // fuori scena: il motore torna a riposo
+    if (fineGuida && performance.now() > fineGuida) { fineGuida = 0; robot.stato = 'riposo'; robot.bersaglio = motore.camera.position; }
+    suFotoRobot?.(dt);
+    robot.aggiorna(dt);
+    return false;
+  };
+  const svegliaRobot = () => motore.aggiungi(animaRobot);
+  const impostaStato = (s: Stato) => {
+    fineGuida = 0;
+    robot.stato = s;
+    robot.bersaglio = s === 'guida' ? ASCENSORE : motore.camera.position;
+    svegliaRobot();
+  };
+  regista.suPartenza = (_da, a) => {
+    if (regista.piano === 0 && STANZE[a].piano > 0) {
+      robot.stato = 'guida'; robot.bersaglio = ASCENSORE; fineGuida = performance.now() + 3500;
+    }
+    svegliaRobot();
+  };
+  const arrivo = regista.suArrivo;
+  regista.suArrivo = (id) => { arrivo?.(id); svegliaRobot(); };
+  if (parametri.has('robot')) suFotoRobot = pannelloProva(robot, svegliaRobot, impostaStato);
+
   const adattatore = new Adattatore(profilo, (p, dpr) => { motore.applicaProfilo(p); motore.impostaDpr(dpr); });
   const tempi: number[] = [];
   let ultimoAgg = 0;
@@ -74,6 +109,8 @@ async function avvia() {
   motore.continuo = parametri.has('continuo');
 
   await regista.posizionaSubito(stanzaDaPercorso(location.pathname));
+  await motore.renderer.compileAsync(scena, motore.camera);
+  svegliaRobot();
 
   // ganci per i test automatici e per le misure
   Object.assign(window, {
@@ -84,6 +121,7 @@ async function avvia() {
       profilo: () => ({ nome: adattatore.profilo.nome, dpr: adattatore.dpr }),
       vai: (id: IdStanza) => { if (id in STANZE) document.querySelector<HTMLAnchorElement>(`.destinazioni a[data-stanza="${id}"]`)?.click(); },
       info: () => ({ ...motore.renderer.info.render, ...motore.renderer.info.memory }),
+      robot: { stato: () => robot.stato, imposta: impostaStato, livello: () => robot.livello, attivo: () => robot.visibile() },
     },
   });
   document.documentElement.dataset.pronto = '1';

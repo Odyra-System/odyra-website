@@ -32,6 +32,7 @@ export class Regista {
   private caricamenti = new Map<number, Promise<THREE.Group>>();
   readonly movimentoRidotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   suArrivo: ((id: IdStanza) => void) | null = null;
+  suPartenza: ((da: IdStanza, a: IdStanza) => void) | null = null;
 
   constructor(private m: Motore, private terra: PianoTerra, private asc: Ascensore, private ui: Overlay,
               private ritardoProva = 0) {
@@ -106,6 +107,7 @@ export class Regista {
     this.gettone = g;
     this.inViaggio = true;
     this.ui.inViaggio(true);
+    this.suPartenza?.(this.stanza, id);
     try {
       if (this.movimentoRidotto) await this.taglio(id, g);
       else await this.viaggio(id, g);

@@ -44,3 +44,9 @@ a { color: var(--cyan-hi); }
   background: #000000b0; font: 12px/1.45 ui-monospace, monospace; color: #cfe; white-space: pre; pointer-events: none; }
 .misure[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .velo { transition: none; } }
+
+/* pannello di prova del robottino (?robot) */
+.prova-robot { position: fixed; right: 16px; bottom: 16px; justify-content: flex-end; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px; max-width: min(560px, calc(100vw - 32px)); }
+.prova-robot button { font: 600 14px/1 system-ui, sans-serif; padding: 10px 14px; border-radius: 999px; border: 1px solid #5CCBF0; background: rgba(7,26,58,.85); color: #EEF3F8; cursor: pointer; }
+.prova-robot button[aria-pressed="true"] { background: #5CCBF0; color: #071A3A; }
+.prova-robot button:focus-visible { outline: 3px solid #A8E6F9; outline-offset: 2px; }
