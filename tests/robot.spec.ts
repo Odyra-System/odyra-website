@@ -32,14 +32,12 @@ test('il robottino c\'è alla reception, cambia stato e la bocca segue la voce',
   await expect.poll(async () => (await robot(page)).stato, { timeout: 15_000 }).toBe('riposo'); // a fine voce torna a riposo
 });
 
-test('andando a un altro piano il robottino indica l\'ascensore, e al piano c\'è lo specialista', async ({ page }) => {
+test('andando a un altro piano il robottino indica l\'ascensore, poi si ferma fuori scena', async ({ page }) => {
   await page.goto('/reception/');
   await pronto(page);
   await page.evaluate(() => (window as any).__sede.vai('soluzioni'));
   await page.waitForTimeout(300);
   expect((await robot(page)).stato).toBe('guida');
   await page.waitForFunction(() => { const s = (window as any).__sede; return !s.inViaggio() && s.stanza() === 'soluzioni'; }, null, { timeout: 60_000 });
-  const r = await robot(page);
-  expect(r.attivo).toBe(true);
-  expect(r.stato).toBe('riposo');
+  expect((await robot(page)).attivo).toBe(false); // la receptionist resta giù; al piano c'è il suo specialista
 });

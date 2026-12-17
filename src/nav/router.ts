@@ -1,12 +1,11 @@
 // Ogni stanza è una pagina vera: qui i link interni diventano viaggi della telecamera, senza ricaricare.
 import { STANZE, stanzaDaPercorso, type IdStanza } from '../config/stanze';
-// chi muove la telecamera tra le stanze (oggi: il regista a video)
-export interface Navigatore { vaiA(id: IdStanza): Promise<void> }
+import type { Regista } from '../camera/regista';
 
 export class Router {
   private cache = new Map<string, Promise<Document>>();
 
-  constructor(private regista: Navigatore) {
+  constructor(private regista: Regista) {
     document.addEventListener('click', (e) => {
       const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
       if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

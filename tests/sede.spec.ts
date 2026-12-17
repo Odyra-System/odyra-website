@@ -63,6 +63,15 @@ test('aperto direttamente su un piano alto', async ({ page }) => {
   expect(await page.evaluate(() => (window as any).__sede.piano())).toBe(3);
 });
 
+test('caricamento lento: l\'ascensore avvisa e aspetta', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/reception/?lento=15000');
+  await pronto(page);
+  await page.getByRole('navigation').getByRole('link', { name: 'Tecnologia' }).click();
+  await expect(page.locator('.piano')).toContainText('Sto preparando il piano', { timeout: 30_000 });
+  await arrivato(page, 'tecnologia');
+});
+
 test('movimento ridotto: taglio con dissolvenza, niente volo', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();

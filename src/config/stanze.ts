@@ -1,7 +1,12 @@
 // Registro delle stanze: l'unico posto dove si aggiunge una stanza nuova.
-// I piani sono categorie permanenti (decisione del 17/12): i prodotti cambiano dentro le stanze, non le stanze.
 export type IdStanza = 'esterno' | 'reception' | 'soluzioni' | 'partner' | 'tecnologia' | 'casi';
 export type Vec3 = [number, number, number];
+
+export interface Punto {
+  pos: Vec3;
+  guarda: Vec3;
+  fov?: number;
+}
 
 export interface Stanza {
   id: IdStanza;
@@ -25,14 +30,24 @@ export function stanzaDaPercorso(pathname: string): IdStanza {
   return 'esterno';
 }
 
-// Camera di Blender nell'inquadratura ferma di ogni stanza (coordinate di Blender: x, y, z in alto).
-// Servono per appoggiare il robottino 3D vivo sopra il fotogramma del video.
-export interface Inquadratura { pos: Vec3; guarda: Vec3; fov: number; robot?: Vec3; }
-export const INQUADRATURE: Record<IdStanza, Inquadratura> = {
-  esterno: { pos: [18, -80, 2.4], guarda: [0, -6, 24], fov: 48 },
-  reception: { pos: [-2.3, -8.6, 1.7], guarda: [-5.2, 1.5, 1.55], fov: 50, robot: [-4.0, 2.6, 1.75] },
-  soluzioni: { pos: [1.6, -6.2, 1.65], guarda: [-0.6, 2.6, 1.6], fov: 48, robot: [-2.7, 0.8, 1.45] },
-  partner: { pos: [1.6, -6.2, 1.65], guarda: [-0.6, 2.6, 1.6], fov: 48, robot: [-2.4, 1.4, 1.5] },
-  tecnologia: { pos: [1.6, -6.2, 1.65], guarda: [-0.6, 2.6, 1.6], fov: 48, robot: [-2.7, 0.8, 1.45] },
-  casi: { pos: [1.6, -6.2, 1.65], guarda: [-0.6, 2.6, 1.6], fov: 48, robot: [-2.6, 0.6, 1.45] },
+// Punti della telecamera. Ogni piano è una catena: si va da un punto all'altro passando per quelli in mezzo.
+export const PUNTI: Record<string, Punto> = {
+  esterno: { pos: [40, 3, 98], guarda: [-22, 30, 0], fov: 46 },
+  porta_fuori: { pos: [0, 1.7, 19], guarda: [0, 1.7, 8], fov: 55 },
+  porta_dentro: { pos: [0, 1.7, 8], guarda: [0, 1.6, 0], fov: 60 },
+  reception: { pos: [-1.5, 1.75, 2.6], guarda: [-4.2, 1.75, -2.4], fov: 55 },
+  asc_fronte: { pos: [0, 1.7, -3.2], guarda: [0, 1.6, -9], fov: 60 },
+  cabina: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, -12], fov: 62 },
+  cabina_girata: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, 0], fov: 62 },
+  asc_uscita: { pos: [0, 1.7, -4], guarda: [0, 1.6, 4], fov: 60 },
+  // provvisori: i piani usano ancora le due stanze vecchie finché non arrivano quelle con la luce di Blender
+  soluzioni: { pos: [0, 2.5, -2.2], guarda: [0, 1.7, 6.5], fov: 55 },
+  partner: { pos: [-3.5, 1.75, 0.5], guarda: [-1.5, 1.65, 6], fov: 58 },
+  tecnologia: { pos: [-3.5, 1.75, 0.5], guarda: [-1.5, 1.65, 6], fov: 58 },
+  casi: { pos: [0, 2.5, -2.2], guarda: [0, 1.7, 6.5], fov: 55 },
 };
+
+export const CATENA_TERRA = ['esterno', 'porta_fuori', 'porta_dentro', 'reception', 'asc_fronte', 'cabina'];
+export function catenaPiano(id: IdStanza): string[] {
+  return ['cabina_girata', 'asc_uscita', id];
+}
