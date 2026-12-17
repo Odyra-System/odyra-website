@@ -10,10 +10,26 @@ const acciaio = new THREE.MeshStandardMaterial({ name: 'acciaio', color: 0xc4cad
 const schermoSpento = new THREE.MeshStandardMaterial({ name: 'schermo_spento', color: 0x0a1626, emissive: 0x1b5f86, emissiveIntensity: 0.35, roughness: 0.1, metalness: 0.2 });
 const listelli = new THREE.MeshStandardMaterial({ name: 'listelli_blu', color: 0x172741, metalness: 0.2, roughness: 0.5 });
 
+const LUCE_COTTA = 4 * Math.PI;
+
 export async function caricaReception(riflessi = false): Promise<THREE.Object3D> {
   const g = new THREE.Group();
   g.name = 'reception';
-  const scena = (await new GLTFLoader().loadAsync('/modelli/reception.glb')).scene;
+  const [gltf, luce] = await Promise.all([
+    new GLTFLoader().loadAsync('/modelli/reception.glb'),
+    new THREE.TextureLoader().loadAsync('/modelli/luce_reception.webp'),
+  ]);
+  const scena = gltf.scene;
+  // Luce calcolata in Blender (Cycles) su pareti, pavimento, soffitto e boiserie: lì le luci in tempo
+  // reale non servono più, quindi quelle superfici diventano materiali "fissi" (non sentono le luci
+  // della scena) con colore × luce cotta. Mobili, banco e robot restano illuminati in tempo reale.
+  // La texture tiene la luce divisa per 4 in sRGB: si rimoltiplica qui (× π per la convenzione di three).
+  luce.flipY = false; luce.colorSpace = THREE.SRGBColorSpace; luce.channel = 0;
+  const cotte: Record<string, number> = { pareti: 0x151c28, pavimento: 0x2b3039, soffitto: 0x0b1322, boiserie: 0x08111f };
+  const materialiCotti: Record<string, THREE.MeshBasicMaterial> = {};
+  for (const [nome, colore] of Object.entries(cotte)) {
+    materialiCotti[nome] = new THREE.MeshBasicMaterial({ name: nome + '_cotto', color: colore, lightMap: luce, lightMapIntensity: LUCE_COTTA });
+  }
   scena.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -34,6 +50,7 @@ export async function caricaReception(riflessi = false): Promise<THREE.Object3D>
       if (mat.name === 'luce_bianca') { mat.emissive.set(0xeaf4ff); mat.emissiveIntensity = 0.4; }
     }
     // colonne e listelli: materiali propri (nel modello sono condivisi con banco e mobili in legno)
+    if (m.name in materialiCotti) { m.material = materialiCotti[m.name]; m.receiveShadow = false; }
     if (m.name === 'colonne') m.material = acciaio;
     if (m.name === 'schermo_luce') m.material = schermoSpento;
     if (m.name === 'listelli') m.material = listelli;
