@@ -44,7 +44,7 @@ export class Router {
       const doc = await this.pagina(STANZE[id].percorso);
       const nuovo = doc.querySelector('main');
       const main = document.querySelector('main');
-      if (nuovo && main) main.innerHTML = nuovo.innerHTML;
+      if (nuovo && main) { main.innerHTML = nuovo.innerHTML; main.className = nuovo.className; }
       document.title = doc.title;
       const d = doc.querySelector('meta[name="description"]')?.getAttribute('content');
       if (d) document.querySelector('meta[name="description"]')?.setAttribute('content', d);

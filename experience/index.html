@@ -10,12 +10,20 @@
 </head>
 <body data-stanza="experience">
 <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
-<header class="testata"><a class="marchio" href="/">Odyra <span>sede 3D, prototipo</span></a>
-<nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/experience/" data-stanza="experience">Experience room</a></li></ul></nav></header>
-<main id="contenuto" class="scheda">
-<h1>Piano 2: experience room</h1>
-<p>Testo provvisorio. Qui si provano gli agenti dal vivo, a voce o in chat.</p>
+<header class="testata"><a class="marchio" href="/"><img src="/logo-simbolo.svg" alt="" width="34" height="34"><span class="marchio-nome">Odyra</span></a>
+<nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/experience/" data-stanza="experience">Experience room</a></li></ul></nav>
+<button class="cta-demo" type="button" title="Testo e destinazione da decidere">Prenota una demo <span aria-hidden="true">↗</span></button></header>
+<main id="contenuto" class="scheda scheda-vetro">
+<p class="occhiello">02 <span>/</span> Experience room</p>
+<h1>Prova un agente dal vivo</h1>
+<p>Testo provvisorio. Qui si provano gli agenti, a voce o in chat, su un'agenda di prova.</p>
+<div class="azioni"><button class="bottone primario" type="button" disabled title="Arriva con la voce">Parla con l'agente</button>
+<button class="bottone fantasma" type="button" disabled title="Arriva con la chat">Scrivi in chat</button></div>
+<p class="nota">Testi provvisori.</p>
 </main>
+<div class="parla" aria-label="Assistente">
+<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" disabled aria-label="Scrivi una domanda (presto)">
+<button type="button" disabled title="Arriva con la voce"><span class="mic" aria-hidden="true"></span>Parla con me</button></div>
 <div id="scena" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

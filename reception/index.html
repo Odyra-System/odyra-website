@@ -10,12 +10,22 @@
 </head>
 <body data-stanza="reception">
 <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
-<header class="testata"><a class="marchio" href="/">Odyra <span>sede 3D, prototipo</span></a>
-<nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/experience/" data-stanza="experience">Experience room</a></li></ul></nav></header>
-<main id="contenuto" class="scheda">
-<h1>Reception</h1>
-<p>Testo provvisorio. La receptionist accoglie il visitatore, capisce cosa cerca e lo accompagna dallo specialista giusto.</p>
+<header class="testata"><a class="marchio" href="/"><img src="/logo-simbolo.svg" alt="" width="34" height="34"><span class="marchio-nome">Odyra</span></a>
+<nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/experience/" data-stanza="experience">Experience room</a></li></ul></nav>
+<button class="cta-demo" type="button" title="Testo e destinazione da decidere">Prenota una demo <span aria-hidden="true">↗</span></button></header>
+<main id="contenuto" class="scheda scheda-menu">
+<h1 class="occhiello">Reception</h1>
+<p class="titolo">Cosa vuoi fare?</p>
+<ul class="scelte">
+<li><a href="/tecnologia/"><span class="ico ico-tel" aria-hidden="true"></span>Gestire le chiamate<span class="freccia" aria-hidden="true">↗</span></a></li>
+<li><a href="/tecnologia/"><span class="ico ico-chat" aria-hidden="true"></span>Automatizzare WhatsApp<span class="freccia" aria-hidden="true">↗</span></a></li>
+<li><a href="/experience/"><span class="ico ico-cal" aria-hidden="true"></span>Provare una prenotazione<span class="freccia" aria-hidden="true">↗</span></a></li>
+</ul>
+<p class="nota">Testi provvisori.</p>
 </main>
+<div class="parla" aria-label="Assistente">
+<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" disabled aria-label="Scrivi una domanda (presto)">
+<button type="button" disabled title="Arriva con la voce"><span class="mic" aria-hidden="true"></span>Parla con me</button></div>
 <div id="scena" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

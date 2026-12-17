@@ -13,6 +13,7 @@ import { passoAnimati } from './core/animati';
 import { pannelloProva } from './ui/provaRobot';
 import { caricaEdificio } from './mondo/edificio';
 import { montaCielo } from './mondo/cielo';
+import { montaSkyline } from './mondo/skyline';
 import { caricaReception } from './mondo/reception';
 import { statoRiflessi } from './mondo/pavimentoLucido';
 
@@ -32,6 +33,8 @@ async function avvia() {
   const { scena } = motore;
 
   montaCielo(scena, motore.renderer);
+  // skyline di Milano: dietro il palazzo visto dall'esterno (direzione della camera esterna) e fuori dalle vetrate
+  montaSkyline(scena, -148).then(() => motore.richiediRender()).catch(() => { /* senza skyline si vede solo il cielo */ });
   scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
   scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 0.75));
   const sole = new THREE.DirectionalLight(0xfff0dd, 1.6);

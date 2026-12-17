@@ -1,3 +1,4 @@
+import { STANZE } from '../config/stanze';
 // Elementi HTML sopra la scena: salta, indicatore del piano, velo per i tagli, misure.
 export class Overlay {
   private bottoneSalta = document.createElement('button');
@@ -9,7 +10,7 @@ export class Overlay {
   constructor() {
     this.bottoneSalta.className = 'salta';
     this.bottoneSalta.type = 'button';
-    this.bottoneSalta.textContent = 'Salta ›';
+    this.bottoneSalta.innerHTML = 'Salta <span aria-hidden="true">→</span>';
     this.bottoneSalta.hidden = true;
     this.bottoneSalta.addEventListener('click', () => this.suSalta?.());
     this.piano.className = 'piano'; this.piano.hidden = true;
@@ -30,7 +31,9 @@ export class Overlay {
   }
 
   mostraPiano(n: number) {
-    this.piano.innerHTML = `Piano<b>${n}</b>`;
+    const nome = Object.values(STANZE).find((s) => s.piano === n && s.id !== 'esterno')?.etichetta ?? '';
+    const titolo = n === 0 ? 'Reception' : nome;
+    this.piano.innerHTML = `<p class="occhiello">Piano ${String(n).padStart(2, '0')}</p><b>${titolo}</b><span class="barra"><i></i></span>`;
     this.piano.hidden = false;
   }
   pianoLento() {

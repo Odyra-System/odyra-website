@@ -23,7 +23,7 @@ function texturaFinestre() {
   return t;
 }
 
-const SCALA_LOGO = 0.62;
+const SCALA_LOGO = 0.42;
 
 export async function caricaEdificio(): Promise<THREE.Object3D> {
   const g = (await new GLTFLoader().loadAsync('/modelli/edificio.glb')).scene;
