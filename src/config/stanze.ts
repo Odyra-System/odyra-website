@@ -33,7 +33,7 @@ export const PUNTI: Record<string, Punto> = {
   esterno: { pos: [40, 3, 98], guarda: [0, 34, 0], fov: 46 },
   porta_fuori: { pos: [0, 1.7, 19], guarda: [0, 1.7, 8], fov: 55 },
   porta_dentro: { pos: [0, 1.7, 8], guarda: [0, 1.6, 0], fov: 60 },
-  reception: { pos: [-2.3, 1.8, 1.4], guarda: [-4, 1.65, -2.4], fov: 55 },
+  reception: { pos: [-1.5, 1.75, 2.6], guarda: [-4.2, 1.75, -2.4], fov: 55 },
   asc_fronte: { pos: [0, 1.7, -3.2], guarda: [0, 1.6, -9], fov: 60 },
   cabina: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, -12], fov: 62 },
   cabina_girata: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, 0], fov: 62 },

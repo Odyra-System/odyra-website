@@ -1,6 +1,6 @@
 // PROVVISORIO: esterno e piano terra (reception). Resta sempre in memoria: è il punto d'arrivo.
 import * as THREE from 'three';
-import { MAT, scatola, muroConApertura } from './kit';
+import { MAT, scatola } from './kit';
 
 export interface PianoTerra { gruppo: THREE.Group; porte: THREE.Object3D[] }
 
@@ -12,20 +12,11 @@ export function costruisciTerra(): PianoTerra {
   terreno.rotation.x = -Math.PI / 2; terreno.receiveShadow = true; g.add(terreno);
   g.add(scatola([-14, -0.05, 10], [14, 0.02, 30], MAT.muroScuro, false));
 
-  // reception: pavimento, soffitto, muri, facciata con porta
-  g.add(scatola([-10, -0.2, -7], [10, 0, 10], MAT.pavimento, false));
-  g.add(scatola([-10.3, 0, -7], [-10, 5, 10], MAT.muro));
-  g.add(scatola([10, 0, -7], [10.3, 5, 10], MAT.muro));
-  muroConApertura(g, 10, -1.6, 1.6, 3.2, 5, 10.3, 0.3, MAT.vetro);
-  muroConApertura(g, -7, -1.1, 1.1, 2.6);
+  // la reception (pavimento, pareti, vetrata, banco, arredi) è il modello vero: src/mondo/reception.ts
+  // cornice ciano dell'ascensore: resta qui finché non si rifà l'ascensore
   g.add(scatola([-1.25, 0, -6.84], [-1.1, 2.75, -6.8], MAT.ciano, false));
   g.add(scatola([1.1, 0, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
   g.add(scatola([-1.25, 2.6, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
-
-  // la torre ora è l'edificio vero (src/mondo/edificio.ts), caricato a parte
-
-  // banco della reception (il robottino vero lo monta main.ts, dal modello di Blender)
-  g.add(scatola([-6.2, 0, -2.2], [-1.8, 1.1, -1.4], MAT.muroScuro));
 
   // porte d'ingresso scorrevoli
   const porte: THREE.Object3D[] = [];

@@ -12,6 +12,7 @@ import { Robottino, type Stato } from './personaggio/robottino';
 import { pannelloProva } from './ui/provaRobot';
 import { caricaEdificio } from './mondo/edificio';
 import { montaCielo } from './mondo/cielo';
+import { caricaReception } from './mondo/reception';
 
 const parametri = new URLSearchParams(location.search);
 
@@ -29,7 +30,7 @@ async function avvia() {
 
   montaCielo(scena, motore.renderer);
   scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
-  scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 1.6));
+  scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 1.1));
   const sole = new THREE.DirectionalLight(0xfff0dd, 2.0);
   sole.position.set(30, 50, 35);
   sole.castShadow = true;
@@ -52,8 +53,8 @@ async function avvia() {
   new Router(regista);
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
-  const [robot, edificio] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio()]);
-  terra.gruppo.add(edificio);
+  const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), caricaReception()]);
+  terra.gruppo.add(edificio, reception);
   robot.gruppo.position.set(-4, 1.8, -2.5);
   robot.ridotto = regista.movimentoRidotto;
   robot.bersaglio = motore.camera.position;
@@ -117,6 +118,7 @@ async function avvia() {
 
   // ganci per i test automatici e per le misure
   Object.assign(window, {
+    __motore: parametri.has('debug') ? motore : undefined,
     __sede: {
       stanza: () => regista.stanza,
       piano: () => regista.piano,
