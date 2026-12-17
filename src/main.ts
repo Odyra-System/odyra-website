@@ -1,141 +1,114 @@
-// Avvio: se il dispositivo regge il 3D si monta la sede sopra la pagina, altrimenti resta la pagina HTML.
+// Avvio della sede a video (strada scelta il 17/12): gli spostamenti sono video renderizzati in Blender,
+// sopra c'è l'HTML della stanza e il robottino 3D vivo. Senza video (o con ?senza3d) resta la pagina HTML.
 import * as THREE from 'three';
 import { Motore } from './core/motore';
-import { profiloIniziale, Adattatore } from './core/qualita';
-import { costruisciTerra } from './mondo/provvisorio/terra';
-import { Ascensore } from './mondo/ascensore';
-import { Regista } from './camera/regista';
+import { profiloIniziale } from './core/qualita';
+import { RegistaVideo } from './video/regista';
 import { Router } from './nav/router';
 import { Overlay } from './ui/overlay';
-import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
+import { STANZE, INQUADRATURE, stanzaDaPercorso, type IdStanza, type Vec3 } from './config/stanze';
 import { Robottino, type Stato } from './personaggio/robottino';
 import { passoAnimati } from './core/animati';
 import { pannelloProva } from './ui/provaRobot';
-import { caricaEdificio } from './mondo/edificio';
-import { montaCielo } from './mondo/cielo';
-import { montaSkyline } from './mondo/skyline';
-import { caricaReception } from './mondo/reception';
-import { statoRiflessi } from './mondo/pavimentoLucido';
 
 const parametri = new URLSearchParams(location.search);
+const ASPETTO_VIDEO = 16 / 9;
+// Blender (x, y, z in alto) → three (x, y in alto, -z)
+const daBlender = (p: Vec3) => new THREE.Vector3(p[0], p[2], -p[1]);
 
 async function avvia() {
   if (parametri.has('senza3d')) return;
-  const prova = document.createElement('canvas');
-  const gl = prova.getContext('webgl2');
-  if (!gl) return; // nessun WebGL 2: pagina normale
-
-  const profilo = profiloIniziale(gl);
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  document.documentElement.classList.add('con-3d');
-  statoRiflessi.attivi = profilo.riflessi;
-  const motore = new Motore(document.getElementById('scena')!, profilo);
-  const { scena } = motore;
-
-  montaCielo(scena, motore.renderer);
-  // skyline di Milano (panorami AI su archi lontani): tolto il 17/12, a Riccardo non piace. Si riattiva con ?skyline
-  if (new URLSearchParams(location.search).has('skyline')) montaSkyline(scena, -148).then(() => motore.richiediRender()).catch(() => {});
-  scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
-  scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 0.75));
-  const sole = new THREE.DirectionalLight(0xfff0dd, 1.6);
-  sole.position.set(30, 50, 35);
-  sole.castShadow = true;
-  sole.shadow.mapSize.set(2048, 2048);
-  Object.assign(sole.shadow.camera, { left: -45, right: 45, top: 80, bottom: -15, near: 1, far: 200 });
-  scena.add(sole);
-
-  const terra = costruisciTerra();
-  scena.add(terra.gruppo);
-  const ascensore = await Ascensore.crea();
-  scena.add(ascensore.gruppo);
+  const contenitore = document.getElementById('scena')!;
+  document.documentElement.classList.add('con-3d', 'a-video');
 
   const ui = new Overlay();
-  const regista = new Regista(motore, terra, ascensore, ui, Number(parametri.get('lento') ?? 0));
+  const regista = new RegistaVideo(contenitore, ui);
   ui.suSalta = () => regista.salta();
-  regista.suArrivo = () => {
-    const h1 = document.querySelector<HTMLElement>('main h1');
-    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
-  };
   new Router(regista);
 
-  // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
-  Robottino.sguardo = motore.camera.position;
-  const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), caricaReception()]);
-  terra.gruppo.add(edificio, reception);
-  robot.gruppo.position.set(-4, 1.8, -2.5);
-  robot.ridotto = regista.movimentoRidotto;
-  robot.bersaglio = motore.camera.position;
-  terra.gruppo.add(robot.gruppo);
-  const ASCENSORE = new THREE.Vector3(0, 1.6, -1.5); // davanti all'ascensore: si gira di tre quarti, senza voltare le spalle
-  let fineGuida = 0;
-  let suFotoRobot: ((dt: number) => void) | null = null;
-  robot.prePasso = (dt) => {
-    if (fineGuida && performance.now() > fineGuida) { fineGuida = 0; robot.stato = 'riposo'; robot.bersaglio = motore.camera.position; }
-    suFotoRobot?.(dt);
-  };
-  const svegliaRobot = () => motore.aggiungi(passoAnimati); // robottini, schermi, ologrammi visibili
-  const impostaStato = (s: Stato) => {
-    fineGuida = 0;
-    robot.stato = s;
-    robot.bersaglio = s === 'guida' ? ASCENSORE : motore.camera.position;
-    svegliaRobot();
-  };
-  regista.suPartenza = (_da, a) => {
-    if (regista.piano === 0 && STANZE[a].piano > 0) {
-      robot.stato = 'guida'; robot.bersaglio = ASCENSORE; fineGuida = performance.now() + 3500;
+  // il robottino vive su una tela trasparente sopra il video; senza WebGL 2 la sede funziona lo stesso, senza robot
+  const gl = document.createElement('canvas').getContext('webgl2');
+  let robot: Robottino | null = null;
+  let motore: Motore | null = null;
+  const inquadra = (id: IdStanza) => {
+    if (!motore) return;
+    const q = INQUADRATURE[id];
+    const cam = motore.camera;
+    cam.position.copy(daBlender(q.pos));
+    cam.lookAt(daBlender(q.guarda));
+    // il video copre lo schermo (object-fit: cover): se lo schermo è più largo del video, si vede meno in altezza
+    const a = innerWidth / innerHeight;
+    const meta = THREE.MathUtils.degToRad(q.fov / 2);
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(meta) * (a > ASPETTO_VIDEO ? ASPETTO_VIDEO / a : 1)));
+    cam.updateProjectionMatrix();
+    if (robot) {
+      robot.gruppo.visible = !!q.robot;
+      if (q.robot) robot.gruppo.position.copy(daBlender(q.robot));
+      robot.bersaglio = cam.position;
     }
-    svegliaRobot();
+    motore.richiediRender();
   };
-  const arrivo = regista.suArrivo;
-  regista.suArrivo = (id) => { arrivo?.(id); svegliaRobot(); };
-  if (parametri.has('robot')) suFotoRobot = pannelloProva(robot, svegliaRobot, impostaStato);
 
-  const adattatore = new Adattatore(profilo, (p, dpr) => {
-    motore.applicaProfilo(p); motore.impostaDpr(dpr);
-    // i riflessi veri costano un secondo disegno: si spengono quando il profilo scende
-    statoRiflessi.attivi = p.riflessi;
-    motore.scena.traverse((o) => { if (o.userData.riflesso) o.visible = p.riflessi; });
-  });
-  const tempi: number[] = [];
-  let ultimoAgg = 0;
-  motore.suFotogramma = (dt) => {
-    if (regista.inViaggio || motore.continuo) adattatore.campiona(dt);
-    tempi.push(dt); if (tempi.length > 120) tempi.shift();
-    const ora = performance.now();
-    if (!ui.misure.hidden && ora - ultimoAgg > 250) {
-      ultimoAgg = ora;
-      const ord = [...tempi].sort((a, b) => a - b);
-      const media = tempi.reduce((a, b) => a + b, 0) / tempi.length;
-      const i = motore.renderer.info;
-      ui.misure.textContent =
-        `fps      ${(1000 / media).toFixed(0)}\n` +
-        `ms p50   ${ord[Math.floor(ord.length * 0.5)].toFixed(1)}\n` +
-        `ms p95   ${ord[Math.floor(ord.length * 0.95)].toFixed(1)}\n` +
-        `draw     ${i.render.calls}\n` +
-        `triangoli ${i.render.triangles}\n` +
-        `geometrie ${i.memory.geometries}\n` +
-        `profilo  ${adattatore.profilo.nome}\n` +
-        `dpr      ${adattatore.dpr.toFixed(2)}\n` +
-        `piano    ${regista.piano}`;
+  if (gl) {
+    const profilo = { ...profiloIniziale(gl), bagliore: false, ombre: false, riflessi: false };
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    motore = new Motore(contenitore, profilo, true);
+    motore.renderer.domElement.classList.add('vivo');
+    const { scena } = motore;
+    scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 1.1));
+    const chiave = new THREE.DirectionalLight(0xffe4c8, 1.4);
+    chiave.position.set(-2, 6, 4);
+    scena.add(chiave);
+    try {
+      robot = await Robottino.crea(motore.renderer, 0.55);
+      robot.ridotto = regista.movimentoRidotto;
+      Robottino.sguardo = motore.camera.position;
+      scena.add(robot.gruppo);
+    } catch (e) { console.warn('robottino non disponibile', e); }
+    addEventListener('resize', () => inquadra(regista.stanza));
+  }
+  const sveglia = () => motore?.aggiungi(passoAnimati);
+
+  // davanti all'ascensore della reception: il robottino si gira e lo indica prima di partire
+  const ASCENSORE = daBlender([0, 7, 1.6]);
+  regista.primaDiPartire = async (da, a) => {
+    if (!robot || !robot.gruppo.visible) return;
+    if (da === 'reception' && STANZE[a].piano > 0) {
+      robot.stato = 'guida'; robot.bersaglio = ASCENSORE; sveglia();
+      await new Promise((r) => setTimeout(r, 1100));
     }
   };
-  motore.continuo = parametri.has('continuo');
+  regista.suPartenza = () => { if (motore) motore.renderer.domElement.style.opacity = '0'; };
+  regista.suArrivo = (id) => {
+    inquadra(id);
+    if (robot) { robot.stato = 'riposo'; robot.bersaglio = motore!.camera.position; }
+    if (motore) motore.renderer.domElement.style.opacity = '1';
+    sveglia();
+    const h1 = document.querySelector<HTMLElement>('main h1');
+    if (h1 && document.documentElement.dataset.pronto) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  };
+
+  const impostaStato = (s: Stato) => {
+    if (!robot) return;
+    robot.stato = s;
+    robot.bersaglio = s === 'guida' ? ASCENSORE : motore!.camera.position;
+    sveglia();
+  };
+  if (robot && parametri.has('robot')) {
+    const suFoto = pannelloProva(robot, sveglia, impostaStato);
+    robot.prePasso = (dt) => suFoto(dt); // la bocca segue la voce di prova
+  }
 
   await regista.posizionaSubito(stanzaDaPercorso(location.pathname));
-  await motore.renderer.compileAsync(scena, motore.camera);
-  svegliaRobot();
 
-  // ganci per i test automatici e per le misure
+  // ganci per i test automatici
   Object.assign(window, {
-    __motore: parametri.has('debug') ? motore : undefined,
     __sede: {
       stanza: () => regista.stanza,
       piano: () => regista.piano,
       inViaggio: () => regista.inViaggio,
-      profilo: () => ({ nome: adattatore.profilo.nome, dpr: adattatore.dpr }),
       vai: (id: IdStanza) => { if (id in STANZE) document.querySelector<HTMLAnchorElement>(`.destinazioni a[data-stanza="${id}"]`)?.click(); },
-      info: () => ({ ...motore.renderer.info.render, ...motore.renderer.info.memory }),
-      robot: { stato: () => robot.stato, imposta: impostaStato, livello: () => robot.livello, attivo: () => robot.visibile() },
+      robot: robot ? { stato: () => robot!.stato, imposta: impostaStato, livello: () => robot!.livello, attivo: () => robot!.visibile() } : null,
     },
   });
   document.documentElement.dataset.pronto = '1';
@@ -143,5 +116,5 @@ async function avvia() {
 
 avvia().catch((e) => {
   console.error(e);
-  document.documentElement.classList.remove('con-3d'); // qualunque errore: si torna alla pagina normale
+  document.documentElement.classList.remove('con-3d', 'a-video'); // qualunque errore: si torna alla pagina normale
 });

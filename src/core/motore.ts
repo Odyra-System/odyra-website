@@ -23,8 +23,10 @@ export class Motore {
   private composer: EffectComposer | null = null;
   private bagliore: UnrealBloomPass | null = null;
 
-  constructor(contenitore: HTMLElement, profilo: Profilo) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: profilo.antialias, powerPreference: 'high-performance' });
+  constructor(contenitore: HTMLElement, profilo: Profilo, trasparente = false) {
+    // trasparente: si disegna sopra il video (solo il robottino), lo sfondo resta quello del video
+    this.renderer = new THREE.WebGLRenderer({ antialias: profilo.antialias, powerPreference: 'high-performance', alpha: trasparente, premultipliedAlpha: true });
+    if (trasparente) this.renderer.setClearColor(0x000000, 0);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 0.9;

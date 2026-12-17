@@ -124,3 +124,11 @@ a { color: var(--cyan-hi); }
 .prova-robot button { font: 600 14px/1 system-ui, sans-serif; padding: 10px 14px; border-radius: 999px; border: 1px solid #5CCBF0; background: rgba(7,26,58,.85); color: #EEF3F8; cursor: pointer; }
 .prova-robot button[aria-pressed="true"] { background: #5CCBF0; color: #071A3A; }
 .prova-robot button:focus-visible { outline: 3px solid #A8E6F9; outline-offset: 2px; }
+
+/* Sede a video: fermo (immagine della stanza) sotto, video degli spostamenti sopra, robottino vivo in cima */
+.a-video #scena { background: var(--ink); overflow: hidden; }
+.a-video #scena .fermo, .a-video #scena .filmato { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.a-video #scena .filmato { opacity: 0; }
+.a-video #scena .filmato.visibile { opacity: 1; }
+.a-video #scena canvas.vivo { position: absolute; inset: 0; transition: opacity .3s; }
+.a-video .piano .barra i { animation-duration: 1.5s; }
