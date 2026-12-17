@@ -22,13 +22,7 @@ export function costruisciTerra(): PianoTerra {
   g.add(scatola([1.1, 0, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
   g.add(scatola([-1.25, 2.6, -6.84], [1.25, 2.75, -6.8], MAT.ciano, false));
 
-  // torre sopra la reception, a gradoni (volume provvisorio)
-  g.add(scatola([-10.3, 5, -7], [10.3, 18, 10.3], MAT.muro));
-  g.add(scatola([-8.5, 18, -6], [8.5, 28, 9], MAT.muro));
-  g.add(scatola([-6.5, 28, -5], [6.5, 34, 8], MAT.muro));
-  g.add(scatola([-4.5, 34, -4], [4.5, 38, 6], MAT.muroScuro));
-  for (const s of [-1, 1]) g.add(scatola([s * 2 - 0.9, 35.2, 6], [s * 2 + 0.9, 37, 6.2], MAT.ciano, false));
-  for (let z = 7; z < 34; z += 3) g.add(scatola([-8.6, z, 9.0], [8.6, z + 0.3, 9.2], MAT.ciano, false));
+  // la torre ora è l'edificio vero (src/mondo/edificio.ts), caricato a parte
 
   // banco della reception (il robottino vero lo monta main.ts, dal modello di Blender)
   g.add(scatola([-6.2, 0, -2.2], [-1.8, 1.1, -1.4], MAT.muroScuro));

@@ -10,6 +10,8 @@ import { Overlay } from './ui/overlay';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
 import { Robottino, type Stato } from './personaggio/robottino';
 import { pannelloProva } from './ui/provaRobot';
+import { caricaEdificio } from './mondo/edificio';
+import { montaCielo } from './mondo/cielo';
 
 const parametri = new URLSearchParams(location.search);
 
@@ -25,14 +27,14 @@ async function avvia() {
   const motore = new Motore(document.getElementById('scena')!, profilo);
   const { scena } = motore;
 
-  scena.background = new THREE.Color(0x0b1f44);
-  scena.fog = new THREE.Fog(0x0b1f44, 70, 260);
+  montaCielo(scena, motore.renderer);
+  scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
   scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2335, 1.6));
   const sole = new THREE.DirectionalLight(0xfff0dd, 2.0);
   sole.position.set(30, 50, 35);
   sole.castShadow = true;
   sole.shadow.mapSize.set(2048, 2048);
-  Object.assign(sole.shadow.camera, { left: -40, right: 40, top: 45, bottom: -10, near: 1, far: 150 });
+  Object.assign(sole.shadow.camera, { left: -45, right: 45, top: 80, bottom: -15, near: 1, far: 200 });
   scena.add(sole);
 
   const terra = costruisciTerra();
@@ -50,7 +52,8 @@ async function avvia() {
   new Router(regista);
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
-  const robot = await Robottino.crea(motore.renderer, 0.55);
+  const [robot, edificio] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio()]);
+  terra.gruppo.add(edificio);
   robot.gruppo.position.set(-4, 1.8, -2.5);
   robot.ridotto = regista.movimentoRidotto;
   robot.bersaglio = motore.camera.position;

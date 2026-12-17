@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import type { Profilo } from './qualita';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 export type Compito = (dt: number) => boolean; // true = finito
 
@@ -12,8 +16,12 @@ export class Motore {
   private daRendere = true;
   private programmato = false;
   private ultimo = 0;
+  private conBagliore = false;
   continuo = false; // per le misure: rende ogni fotogramma
   suFotogramma: ((dtMs: number) => void) | null = null;
+  // bagliore (bloom) solo su logo, finestre e luci ciano: soglia alta, metà risoluzione
+  private composer: EffectComposer | null = null;
+  private bagliore: UnrealBloomPass | null = null;
 
   constructor(contenitore: HTMLElement, profilo: Profilo) {
     this.renderer = new THREE.WebGLRenderer({ antialias: profilo.antialias, powerPreference: 'high-performance' });
@@ -30,6 +38,16 @@ export class Motore {
   applicaProfilo(p: Profilo) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, p.dprMax));
     this.renderer.shadowMap.enabled = p.ombre;
+    if (p.bagliore && !this.composer) {
+      const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: p.antialias ? 4 : 0 });
+      this.composer = new EffectComposer(this.renderer, rt);
+      this.composer.addPass(new RenderPass(this.scena, this.camera));
+      this.bagliore = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.42, 0.35, 0.92);
+      this.composer.addPass(this.bagliore);
+      this.composer.addPass(new OutputPass());
+    }
+    if (this.bagliore) this.bagliore.enabled = p.bagliore;
+    this.conBagliore = p.bagliore;
     this.scena.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | undefined;
       if (m) m.needsUpdate = true;
@@ -45,6 +63,11 @@ export class Motore {
   ridimensiona() {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h, false);
+    if (this.composer) {
+      this.composer.setPixelRatio(this.renderer.getPixelRatio());
+      this.composer.setSize(w, h);
+      this.bagliore?.resolution.set(w / 2, h / 2);
+    }
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     this.camera.aspect = w / h;
@@ -69,7 +92,8 @@ export class Motore {
     for (const c of [...this.compiti]) if (c(dtMs / 1000)) this.compiti.delete(c);
     const attivo = this.compiti.size > 0 || this.daRendere || this.continuo;
     if (attivo) {
-      this.renderer.render(this.scena, this.camera);
+      if (this.composer && this.conBagliore) this.composer.render();
+      else this.renderer.render(this.scena, this.camera);
       this.daRendere = false;
       this.suFotogramma?.(dtMs);
     }
