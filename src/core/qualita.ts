@@ -36,6 +36,8 @@ export class Adattatore {
     this.dpr = Math.min(devicePixelRatio, profilo.dprMax);
   }
   campiona(dtMs: number) {
+    // fotogrammi rallentati dal browser (scheda nascosta, finestra in secondo piano) non contano
+    if (document.hidden || !document.hasFocus() || dtMs > 200) { this.campioni = []; return; }
     this.campioni.push(dtMs);
     if (this.campioni.length < 45) return;
     const ord = [...this.campioni].sort((a, b) => a - b);
