@@ -1,0 +1,46 @@
+:root {
+  --ink: #071A3A; --ink-2: #0C2650; --cyan: #5CCBF0; --cyan-hi: #A8E6F9;
+  --on-ink: #E7EEF8; --on-ink-soft: #B3C5DD;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--on-ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--cyan-hi); }
+.salta-al-contenuto { position: absolute; left: -999px; }
+.salta-al-contenuto:focus { left: 12px; top: 12px; z-index: 50; background: var(--ink); padding: 8px; }
+
+/* Senza 3D: pagina normale e leggibile */
+.testata { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 16px 20px; }
+.marchio { color: var(--on-ink); text-decoration: none; font-weight: 700; letter-spacing: .04em; }
+.marchio span { font-weight: 400; color: var(--on-ink-soft); font-size: .85em; margin-left: 6px; }
+.destinazioni { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.destinazioni a { display: inline-block; padding: 8px 12px; border: 1px solid #ffffff2a; border-radius: 999px;
+  text-decoration: none; color: var(--on-ink); font-size: 14px; }
+.destinazioni a[aria-current="page"] { border-color: var(--cyan); color: var(--cyan-hi); }
+.scheda { max-width: 640px; padding: 0 20px 40px; }
+
+/* Con 3D attivo: la scena sotto, testata e scheda sopra */
+#scena { display: none; }
+.con-3d #scena { display: block; position: fixed; inset: 0; z-index: 0; }
+.con-3d .testata { position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  background: linear-gradient(#071A3Acc, #071A3A00); }
+.con-3d .scheda { position: fixed; left: 20px; bottom: 20px; z-index: 10; max-width: 420px; padding: 16px 20px;
+  background: #071A3Ad9; border: 1px solid #ffffff1f; border-radius: 14px; backdrop-filter: blur(6px); transition: opacity .3s; }
+.con-3d .scheda h1 { font-size: 22px; margin: 0 0 6px; }
+.con-3d .scheda p { margin: 0; color: var(--on-ink-soft); font-size: 15px; }
+.in-viaggio .scheda { opacity: 0; pointer-events: none; }
+
+.salta { position: fixed; right: 20px; bottom: 20px; z-index: 20; padding: 10px 16px; border-radius: 999px;
+  border: 1px solid var(--cyan); background: #071A3Acc; color: var(--cyan-hi); font: inherit; cursor: pointer; }
+.salta[hidden] { display: none; }
+.piano { position: fixed; top: 50%; left: 50%; translate: -50% -50%; z-index: 20; padding: 14px 22px; border-radius: 12px;
+  background: #071A3Ae6; border: 1px solid #ffffff22; font-variant-numeric: tabular-nums; text-align: center; }
+.piano[hidden] { display: none; }
+.piano b { display: block; font-size: 34px; color: var(--cyan-hi); }
+.velo { position: fixed; inset: 0; z-index: 15; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.velo.attivo { opacity: 1; }
+.misure { position: fixed; right: 12px; top: 70px; z-index: 30; padding: 8px 10px; border-radius: 8px;
+  background: #000000b0; font: 12px/1.45 ui-monospace, monospace; color: #cfe; white-space: pre; pointer-events: none; }
+.misure[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .velo { transition: none; } }

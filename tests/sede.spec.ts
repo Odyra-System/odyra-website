@@ -1,0 +1,85 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const pronto = (p: Page) => p.waitForFunction(() => document.documentElement.dataset.pronto === '1', null, { timeout: 30_000 });
+const arrivato = (p: Page, id: string) =>
+  p.waitForFunction((x) => {
+    const s = (window as any).__sede;
+    return s && !s.inViaggio() && s.stanza() === x;
+  }, id, { timeout: 60_000 });
+
+test('ogni stanza ha il suo testo nell\'HTML, senza JavaScript', async ({ request }) => {
+  for (const [url, testo] of [['/', 'La sede di Odyra'], ['/reception/', 'Reception'], ['/tecnologia/', 'tecnologia'], ['/experience/', 'experience room']]) {
+    const html = await (await request.get(url)).text();
+    expect(html).toContain('<h1>');
+    expect(html).toContain(testo);
+  }
+});
+
+test('senza 3D resta una pagina normale', async ({ page }) => {
+  await page.goto('/reception/?senza3d');
+  await expect(page.locator('h1')).toHaveText('Reception');
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('esterno → reception → experience (ascensore) → indietro', async ({ page }) => {
+  await page.goto('/?misure');
+  await pronto(page);
+  await page.screenshot({ path: 'shots/01-esterno.png' });
+
+  await page.getByRole('link', { name: 'Reception' }).click();
+  await arrivato(page, 'reception');
+  await expect(page).toHaveURL(/\/reception\/$/);
+  await expect(page.locator('h1')).toHaveText('Reception');
+  await page.screenshot({ path: 'shots/02-reception.png' });
+
+  await page.getByRole('link', { name: 'Experience room' }).click();
+  await page.waitForFunction(() => !document.querySelector('.piano')?.hasAttribute('hidden'), null, { timeout: 30_000 });
+  await page.screenshot({ path: 'shots/03-ascensore.png' });
+  await arrivato(page, 'experience');
+  expect(await page.evaluate(() => (window as any).__sede.piano())).toBe(2);
+  await expect(page).toHaveURL(/\/experience\/$/);
+  await page.screenshot({ path: 'shots/04-experience.png' });
+
+  await page.goBack();
+  await arrivato(page, 'reception');
+  expect(await page.evaluate(() => (window as any).__sede.piano())).toBe(0);
+  await expect(page.locator('h1')).toHaveText('Reception');
+});
+
+test('il pulsante Salta porta subito a destinazione', async ({ page }) => {
+  await page.goto('/reception/');
+  await pronto(page);
+  await page.getByRole('link', { name: 'Tecnologia' }).click();
+  const t0 = Date.now();
+  await page.getByRole('button', { name: /Salta/ }).click();
+  await arrivato(page, 'tecnologia');
+  expect(Date.now() - t0).toBeLessThan(8000);
+  await page.screenshot({ path: 'shots/05-tecnologia.png' });
+});
+
+test('aperto direttamente su un piano alto', async ({ page }) => {
+  await page.goto('/tecnologia/');
+  await pronto(page);
+  expect(await page.evaluate(() => (window as any).__sede.piano())).toBe(1);
+});
+
+test('caricamento lento: l\'ascensore avvisa e aspetta', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/reception/?lento=15000');
+  await pronto(page);
+  await page.getByRole('link', { name: 'Tecnologia' }).click();
+  await expect(page.locator('.piano')).toContainText('Sto preparando il piano', { timeout: 30_000 });
+  await arrivato(page, 'tecnologia');
+});
+
+test('movimento ridotto: taglio con dissolvenza, niente volo', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await pronto(page);
+  const t0 = Date.now();
+  await page.getByRole('link', { name: 'Experience room' }).click();
+  await arrivato(page, 'experience');
+  expect(Date.now() - t0).toBeLessThan(5000);
+  await ctx.close();
+});

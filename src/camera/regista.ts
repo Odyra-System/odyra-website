@@ -1,0 +1,231 @@
+// Regista: porta la telecamera da una stanza all'altra lungo percorsi curvi, con l'ascensore tra i piani.
+import * as THREE from 'three';
+import { STANZE, PUNTI, CATENA_TERRA, catenaPiano, type IdStanza, type Vec3 } from '../config/stanze';
+import { Motore } from '../core/motore';
+import { anima, attendi, facile, Gettone, Annullato } from '../core/anima';
+import { Ascensore, impostaPorte } from '../mondo/ascensore';
+import type { PianoTerra } from '../mondo/provvisorio/terra';
+import { libera } from '../mondo/provvisorio/kit';
+import type { Overlay } from '../ui/overlay';
+
+type Modulo = { costruisci: () => THREE.Group };
+const CARICATORI: Record<number, () => Promise<Modulo>> = {
+  1: () => import('../mondo/provvisorio/piano1'),
+  2: () => import('../mondo/provvisorio/piano2'),
+};
+
+const v = (a: Vec3) => new THREE.Vector3(a[0], a[1], a[2]);
+const liscio = (x: number, a: number, b: number) => {
+  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+export class Regista {
+  stanza: IdStanza = 'esterno';
+  piano = 0;
+  inViaggio = false;
+  private gettone: Gettone | null = null;
+  private inAscensore = false;
+  private inCoda: IdStanza | null = null;
+  private guarda = new THREE.Vector3();
+  private piani = new Map<number, THREE.Group>();
+  private caricamenti = new Map<number, Promise<THREE.Group>>();
+  readonly movimentoRidotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  suArrivo: ((id: IdStanza) => void) | null = null;
+
+  constructor(private m: Motore, private terra: PianoTerra, private asc: Ascensore, private ui: Overlay,
+              private ritardoProva = 0) {
+    this.piani.set(0, terra.gruppo);
+  }
+
+  private statoPorte = 0;
+  private porteIngresso(t: number) { this.statoPorte = t; impostaPorte(this.terra.porte, t); }
+
+  salta() { if (this.gettone) this.gettone.saltato = true; }
+
+  // ---------- caricamento dei piani ----------
+  caricaPiano(n: number): Promise<THREE.Group> {
+    const g = this.piani.get(n);
+    if (g) return Promise.resolve(g);
+    let p = this.caricamenti.get(n);
+    if (!p) {
+      p = (async () => {
+        if (this.ritardoProva) await new Promise((r) => setTimeout(r, this.ritardoProva));
+        const mod = await CARICATORI[n]();
+        const grp = mod.costruisci();
+        grp.visible = false;
+        this.m.scena.add(grp);
+        // compila gli shader prima di mostrarlo: niente scatti all'apertura delle porte
+        await this.m.renderer.compileAsync(this.m.scena, this.m.camera);
+        this.piani.set(n, grp);
+        this.caricamenti.delete(n);
+        return grp;
+      })();
+      this.caricamenti.set(n, p);
+    }
+    return p;
+  }
+
+  private mostraPiano(n: number) {
+    for (const [k, g] of this.piani) {
+      g.visible = k === n;
+      if (k !== 0 && k !== n) { // libera la memoria della GPU dei piani lasciati
+        this.m.scena.remove(g); libera(g); this.piani.delete(k);
+      }
+    }
+    this.piano = n;
+    this.m.richiediRender();
+  }
+
+  private posa(p: { pos: Vec3; guarda: Vec3; fov?: number }) {
+    const c = this.m.camera;
+    c.position.copy(v(p.pos));
+    this.guarda.copy(v(p.guarda));
+    c.lookAt(this.guarda);
+    c.fov = p.fov ?? 58; c.updateProjectionMatrix();
+    this.m.richiediRender();
+  }
+
+  // ---------- arrivo diretto (primo caricamento o movimento ridotto) ----------
+  async posizionaSubito(id: IdStanza) {
+    const s = STANZE[id];
+    if (s.piano > 0) await this.caricaPiano(s.piano);
+    this.mostraPiano(s.piano);
+    this.porteIngresso(id === 'esterno' ? 0 : 1);
+    this.asc.imposta(1);
+    this.posa(PUNTI[id]);
+    this.stanza = id;
+  }
+
+  // ---------- viaggio ----------
+  async vaiA(id: IdStanza) {
+    if (this.inAscensore) { this.inCoda = id; return; } // le porte sono chiuse: si cambia meta all'uscita
+    if (this.gettone) this.gettone.annullato = true;
+    if (id === this.stanza && !this.inViaggio) return;
+    const g = new Gettone();
+    this.gettone = g;
+    this.inViaggio = true;
+    this.ui.inViaggio(true);
+    try {
+      if (this.movimentoRidotto) await this.taglio(id, g);
+      else await this.viaggio(id, g);
+      this.stanza = id;
+      this.suArrivo?.(id);
+    } catch (e) {
+      if (!(e instanceof Annullato)) throw e;
+      return;
+    } finally {
+      if (this.gettone === g) { this.gettone = null; this.inViaggio = false; this.ui.inViaggio(false); }
+    }
+    if (this.inCoda) { const q = this.inCoda; this.inCoda = null; if (q !== id) void this.vaiA(q); }
+  }
+
+  private async taglio(id: IdStanza, g: Gettone) {
+    await this.ui.velo(true);
+    if (STANZE[id].piano > 0) await this.caricaPiano(STANZE[id].piano);
+    await this.posizionaSubito(id);
+    void g;
+    await this.ui.velo(false);
+  }
+
+  private catenaCorrente(): string[] {
+    return this.piano === 0 ? CATENA_TERRA : catenaPiano(this.stanzaDelPiano());
+  }
+  private stanzaDelPiano(): IdStanza {
+    return (Object.values(STANZE).find((s) => s.piano === this.piano)?.id ?? 'esterno');
+  }
+
+  // nodo della catena più vicino alla telecamera: da lì si riparte anche dopo un cambio di meta
+  private indiceVicino(catena: string[]) {
+    const p = this.m.camera.position;
+    let best = 0, d = Infinity;
+    catena.forEach((n, i) => { const dd = v(PUNTI[n].pos).distanceTo(p); if (dd < d) { d = dd; best = i; } });
+    return best;
+  }
+
+  private tratto(catena: string[], da: number, a: number): string[] {
+    const out: string[] = [];
+    if (da <= a) for (let i = da; i <= a; i++) out.push(catena[i]);
+    else for (let i = da; i >= a; i--) out.push(catena[i]);
+    return out;
+  }
+
+  private async viaggio(id: IdStanza, g: Gettone) {
+    const meta = STANZE[id];
+    const catena = this.catenaCorrente();
+    const da = this.indiceVicino(catena);
+    if (meta.piano === this.piano) {
+      await this.cammina(catena, da, catena.indexOf(id), g);
+      if (id === 'esterno') { const p0 = this.statoPorte; await anima(this.m, 0.8, (t) => this.porteIngresso(p0 * (1 - t)), g); }
+      return;
+    }
+    // cambio piano: si comincia subito a caricare, mentre si cammina verso l'ascensore
+    const caricamento = this.caricaPiano(meta.piano);
+    const iCabina = this.piano === 0 ? catena.indexOf('cabina') : 0;
+    const nodi = this.tratto(catena, da, iCabina).map((n) => (n === 'cabina_girata' ? 'cabina' : n));
+    await this.camminaNodi(nodi, g, PUNTI.cabina);
+    this.inAscensore = true;
+    try {
+      const g0 = this.guarda.clone(), g1 = v(PUNTI.cabina_girata.guarda);
+      await Promise.all([
+        anima(this.m, 0.9, (t) => { this.guarda.lerpVectors(g0, g1, facile(t)); this.m.camera.lookAt(this.guarda); }, g),
+        (async () => { await attendi(this.m, 0.25, g); await anima(this.m, 0.7, (t) => this.asc.imposta(1 - facile(t)), g); })(),
+      ]);
+      this.ui.mostraPiano(meta.piano);
+      const lento = setTimeout(() => this.ui.pianoLento(), 2500);
+      try {
+        await Promise.all([caricamento, attendi(this.m, 1.1, new Gettone())]);
+      } finally { clearTimeout(lento); }
+      this.mostraPiano(meta.piano);
+      this.porteIngresso(1);
+      this.ui.nascondiPiano();
+      await anima(this.m, 0.7, (t) => this.asc.imposta(facile(t)), g);
+    } finally { this.inAscensore = false; }
+    if (this.inCoda && STANZE[this.inCoda].piano !== meta.piano) return; // la nuova meta è su un altro piano
+    const arrivo = meta.piano === 0 ? CATENA_TERRA : catenaPiano(id);
+    const iPartenza = meta.piano === 0 ? arrivo.indexOf('cabina') : 0;
+    await this.cammina(arrivo, iPartenza, arrivo.indexOf(id), g, true);
+  }
+
+  private cammina(catena: string[], da: number, a: number, g: Gettone, daCabina = false) {
+    let nodi = this.tratto(catena, da, a);
+    if (daCabina) nodi = nodi.slice(1);
+    return this.camminaNodi(nodi, g, PUNTI[catena[a]]);
+  }
+
+  private async camminaNodi(nodi: string[], g: Gettone, fine: { guarda: Vec3; fov?: number }) {
+    const passaPorta = nodi.includes('porta_fuori') && nodi.includes('porta_dentro');
+    const p0 = this.statoPorte;
+    const porte = passaPorta && p0 < 1 ? anima(this.m, 0.9, (t) => this.porteIngresso(p0 + (1 - p0) * facile(t)), g) : null;
+    await Promise.all([this.percorso(nodi, g, fine), porte]);
+  }
+
+  private percorso(nodi: string[], g: Gettone, fine: { guarda: Vec3; fov?: number }) {
+    const c = this.m.camera;
+    const punti = [c.position.clone()];
+    for (const n of nodi) {
+      const p = v(PUNTI[n].pos);
+      if (p.distanceTo(punti[punti.length - 1]) > 0.05) punti.push(p);
+    }
+    const g0 = this.guarda.clone(), gF = v(fine.guarda);
+    const f0 = c.fov, fF = fine.fov ?? 58;
+    const curva = punti.length > 1 ? new THREE.CatmullRomCurve3(punti, false, 'centripetal') : null;
+    const lung = curva ? curva.getLength() : 0;
+    const durata = curva ? THREE.MathUtils.clamp(lung / 4.2, 0.7, 5.5) : 0.6;
+    const avanti = new THREE.Vector3(), tan = new THREE.Vector3(), q = new THREE.Vector3();
+    return anima(this.m, durata, (t) => {
+      const s = facile(t);
+      if (curva) {
+        curva.getPointAt(s, c.position);
+        curva.getTangentAt(Math.min(s, 0.995), tan);
+        tan.y *= 0.2; tan.normalize();
+        avanti.copy(c.position).addScaledVector(tan, 6); avanti.y = c.position.y - 0.1;
+      } else avanti.copy(gF);
+      const a = curva ? liscio(s, 0, 0.25) : 1, b = curva ? liscio(s, 0.55, 1) : s;
+      q.lerpVectors(g0, avanti, a).lerp(gF, b);
+      this.guarda.copy(q);
+      c.lookAt(q);
+      c.fov = THREE.MathUtils.lerp(f0, fF, s); c.updateProjectionMatrix();
+    }, g);
+  }
+}

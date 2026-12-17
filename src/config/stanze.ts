@@ -1,0 +1,48 @@
+// Registro delle stanze: l'unico posto dove si aggiunge una stanza nuova.
+export type IdStanza = 'esterno' | 'reception' | 'tecnologia' | 'experience';
+export type Vec3 = [number, number, number];
+
+export interface Punto {
+  pos: Vec3;
+  guarda: Vec3;
+  fov?: number;
+}
+
+export interface Stanza {
+  id: IdStanza;
+  percorso: string; // indirizzo della pagina HTML della stanza
+  piano: number;
+  etichetta: string;
+}
+
+export const STANZE: Record<IdStanza, Stanza> = {
+  esterno: { id: 'esterno', percorso: '/', piano: 0, etichetta: 'Esterno' },
+  reception: { id: 'reception', percorso: '/reception/', piano: 0, etichetta: 'Reception' },
+  tecnologia: { id: 'tecnologia', percorso: '/tecnologia/', piano: 1, etichetta: 'Tecnologia' },
+  experience: { id: 'experience', percorso: '/experience/', piano: 2, etichetta: 'Experience room' },
+};
+
+export function stanzaDaPercorso(pathname: string): IdStanza {
+  const p = pathname.endsWith('/') ? pathname : pathname + '/';
+  for (const s of Object.values(STANZE)) if (s.percorso === p) return s.id;
+  return 'esterno';
+}
+
+// Punti della telecamera. Ogni piano è una catena: si va da un punto all'altro passando per quelli in mezzo.
+export const PUNTI: Record<string, Punto> = {
+  esterno: { pos: [34, 7, 78], guarda: [0, 17, 0], fov: 40 },
+  porta_fuori: { pos: [0, 1.7, 19], guarda: [0, 1.7, 8], fov: 55 },
+  porta_dentro: { pos: [0, 1.7, 8], guarda: [0, 1.6, 0], fov: 60 },
+  reception: { pos: [1.2, 1.75, 4.5], guarda: [-4, 1.5, -2.4], fov: 55 },
+  asc_fronte: { pos: [0, 1.7, -3.2], guarda: [0, 1.6, -9], fov: 60 },
+  cabina: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, -12], fov: 62 },
+  cabina_girata: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, 0], fov: 62 },
+  asc_uscita: { pos: [0, 1.7, -4], guarda: [0, 1.6, 4], fov: 60 },
+  tecnologia: { pos: [-1.5, 1.7, 1], guarda: [2, 1.5, 8], fov: 58 },
+  experience: { pos: [0, 2.3, 0.5], guarda: [0, 1.2, 6.5], fov: 55 },
+};
+
+export const CATENA_TERRA = ['esterno', 'porta_fuori', 'porta_dentro', 'reception', 'asc_fronte', 'cabina'];
+export function catenaPiano(id: IdStanza): string[] {
+  return ['cabina_girata', 'asc_uscita', id];
+}

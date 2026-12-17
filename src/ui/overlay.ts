@@ -1,0 +1,45 @@
+// Elementi HTML sopra la scena: salta, indicatore del piano, velo per i tagli, misure.
+export class Overlay {
+  private bottoneSalta = document.createElement('button');
+  private piano = document.createElement('div');
+  private veloEl = document.createElement('div');
+  readonly misure = document.createElement('div');
+  suSalta: (() => void) | null = null;
+
+  constructor() {
+    this.bottoneSalta.className = 'salta';
+    this.bottoneSalta.type = 'button';
+    this.bottoneSalta.textContent = 'Salta ›';
+    this.bottoneSalta.hidden = true;
+    this.bottoneSalta.addEventListener('click', () => this.suSalta?.());
+    this.piano.className = 'piano'; this.piano.hidden = true;
+    this.piano.setAttribute('role', 'status'); this.piano.setAttribute('aria-live', 'polite');
+    this.veloEl.className = 'velo';
+    this.misure.className = 'misure';
+    this.misure.hidden = !new URLSearchParams(location.search).has('misure');
+    document.body.append(this.bottoneSalta, this.piano, this.veloEl, this.misure);
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.suSalta?.();
+      if (e.key === 'm' && !(e.target instanceof HTMLInputElement)) this.misure.hidden = !this.misure.hidden;
+    });
+  }
+
+  inViaggio(si: boolean) {
+    document.body.classList.toggle('in-viaggio', si);
+    this.bottoneSalta.hidden = !si;
+  }
+
+  mostraPiano(n: number) {
+    this.piano.innerHTML = `Piano<b>${n}</b>`;
+    this.piano.hidden = false;
+  }
+  pianoLento() {
+    if (!this.piano.hidden) this.piano.insertAdjacentHTML('beforeend', '<small>Sto preparando il piano…</small>');
+  }
+  nascondiPiano() { this.piano.hidden = true; }
+
+  velo(si: boolean): Promise<void> {
+    this.veloEl.classList.toggle('attivo', si);
+    return new Promise((r) => setTimeout(r, 220));
+  }
+}
