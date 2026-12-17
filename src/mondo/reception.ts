@@ -56,7 +56,7 @@ export async function caricaReception(): Promise<THREE.Object3D> {
   banco.position.set(-4, 2.6, -1.2);
   g.add(banco);
   // pavimento lucido (stanza x -10..10, z -7..10), tranne sul tappeto tondo del salottino
-  const lucido = pavimentoLucido(20, 17, new THREE.Vector3(0, 0.004, 1.5), 0.4, [{ x: 6.6, z: 4.0, r: 2.7 }]);
+  const lucido = pavimentoLucido(20, 17, new THREE.Vector3(0, 0.004, 1.5), 0.4, [{ x: 7.7, z: 6.8, r: 2.3 }]);
   g.add(lucido);
   return g;
 }
