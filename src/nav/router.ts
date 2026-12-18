@@ -8,6 +8,7 @@ export class Router {
   constructor(private regista: Regista) {
     document.addEventListener('click', (e) => {
       const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (e.defaultPrevented) return; // già gestito (es. Prenota una call)
       if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       const url = new URL(a.href);
       if (url.origin !== location.origin) return;

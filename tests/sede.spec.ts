@@ -87,3 +87,15 @@ test('movimento ridotto: taglio con dissolvenza, niente volo', async ({ browser 
   expect(Date.now() - t0).toBeLessThan(12000);
   await ctx.close();
 });
+
+test('si resta nella sede: nessun link al sito vecchio, Prenota apre il pannello', async ({ page }) => {
+  for (const p of ['/', '/reception/', '/soluzioni/', '/partner/', '/tecnologia/', '/casi/']) {
+    await page.goto(p);
+    expect(await page.locator('body a[href^="http"]').count()).toBe(0);
+  }
+  await page.goto('/casi/');
+  await page.waitForFunction(() => document.documentElement.dataset.pronto === '1', null, { timeout: 90_000 });
+  await page.locator('main [data-prenota]').click();
+  await expect(page.locator('dialog.prenota')).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/casi/');
+});

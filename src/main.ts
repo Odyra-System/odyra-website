@@ -7,6 +7,7 @@ import { Ascensore } from './mondo/ascensore';
 import { Regista } from './camera/regista';
 import { Router } from './nav/router';
 import { Overlay } from './ui/overlay';
+import { montaPrenota } from './ui/prenota';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
 import { Robottino, type Stato } from './personaggio/robottino';
 import { passoAnimati } from './core/animati';
@@ -54,6 +55,7 @@ async function avvia() {
   scena.add(ascensore.gruppo);
 
   const ui = new Overlay();
+  montaPrenota();
   const regista = new Regista(motore, terra, ascensore, ui, Number(parametri.get('lento') ?? 0));
   ui.suSalta = () => regista.salta();
   regista.suArrivo = () => {

@@ -141,3 +141,16 @@ a { color: var(--cyan-hi); }
 .con-3d .scheda-vetro .azioni { margin-top: 16px; }
 .con-3d .scheda-vetro h1 { margin-bottom: 10px; }
 .con-3d .scheda-vetro > p { margin: 8px 0; }
+
+/* Prenota una call: pannello di vetro sopra la sede, il calendario dentro */
+dialog.prenota { width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid rgba(92, 203, 240, 0.35); border-radius: 18px;
+  background: rgba(7, 26, 58, 0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #eef4fb; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); display: none; flex-direction: column; overflow: hidden; }
+dialog.prenota[open] { display: flex; }
+dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
+.prenota-testa { display: flex; justify-content: space-between; gap: 16px; padding: 22px 26px 14px; }
+.prenota-testa h2 { margin: 4px 0 6px; font-size: 1.5rem; }
+.prenota-testa p { margin: 0; opacity: 0.85; }
+.prenota-chiudi { align-self: flex-start; background: none; border: 1px solid rgba(255, 255, 255, 0.25); color: inherit; border-radius: 999px; width: 38px; height: 38px; cursor: pointer; font-size: 1rem; }
+.prenota-chiudi:hover, .prenota-chiudi:focus-visible { border-color: #5ccbf0; }
+.prenota-cal { flex: 1; min-height: 0; padding: 0 14px 14px; }
+.prenota-cal iframe { width: 100%; height: min(640px, calc(100vh - 210px)); border: 0; border-radius: 12px; background: #fff; }
