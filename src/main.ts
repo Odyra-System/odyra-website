@@ -13,6 +13,8 @@ import { passoAnimati } from './core/animati';
 import { pannelloProva } from './ui/provaRobot';
 import { caricaEdificio } from './mondo/edificio';
 import { montaCielo } from './mondo/cielo';
+import { montaPanorama } from './mondo/panorama';
+import { caricaEsterno } from './mondo/esternoCotto';
 import { montaSkyline } from './mondo/skyline';
 import { caricaReception } from './mondo/reception';
 import { caricaReceptionCotta } from './mondo/receptionCotta';
@@ -33,7 +35,8 @@ async function avvia() {
   const motore = new Motore(document.getElementById('scena')!, profilo);
   const { scena } = motore;
 
-  montaCielo(scena, motore.renderer);
+  const cielo = montaCielo(scena, motore.renderer);
+  void montaPanorama(scena, cielo); // in parallelo: finché non arriva resta il cielo
   // skyline di Milano (panorami AI su archi lontani): tolto il 17/12, a Riccardo non piace. Si riattiva con ?skyline
   if (new URLSearchParams(location.search).has('skyline')) montaSkyline(scena, -148).then(() => motore.richiediRender()).catch(() => {});
   scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
@@ -63,6 +66,12 @@ async function avvia() {
   Robottino.sguardo = motore.camera.position;
   const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), parametri.has('vecchia') ? caricaReception() : caricaReceptionCotta()]);
   terra.gruppo.add(edificio, reception);
+  // esterno cotto: quando c'è sostituisce il terreno provvisorio
+  void caricaEsterno().then((e) => {
+    if (!e) return;
+    for (const n of ['terreno', 'terreno-striscia']) { const o = terra.gruppo.getObjectByName(n); if (o) o.visible = false; }
+    terra.gruppo.add(e);
+  });
   robot.gruppo.position.set(-4, 1.8, -2.5);
   robot.ridotto = regista.movimentoRidotto;
   robot.bersaglio = motore.camera.position;

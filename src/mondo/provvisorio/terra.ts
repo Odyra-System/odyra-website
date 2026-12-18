@@ -9,8 +9,9 @@ export function costruisciTerra(): PianoTerra {
   g.name = 'piano-0';
   // terreno e piazza
   const terreno = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), MAT.terreno);
-  terreno.rotation.x = -Math.PI / 2; terreno.receiveShadow = true; g.add(terreno);
-  g.add(scatola([-14, -0.05, 10], [14, 0.02, 30], MAT.muroScuro, false));
+  terreno.name = 'terreno'; terreno.rotation.x = -Math.PI / 2; terreno.receiveShadow = true; g.add(terreno);
+  const striscia = scatola([-14, -0.05, 10], [14, 0.02, 30], MAT.muroScuro, false);
+  striscia.name = 'terreno-striscia'; g.add(striscia);
 
   // la reception (pavimento, pareti, vetrata, banco, arredi) è il modello vero: src/mondo/reception.ts
   // la cornice dell'ascensore è nel modello dell'ascensore (src/mondo/ascensore.ts)

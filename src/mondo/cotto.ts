@@ -23,19 +23,20 @@ async function caricaTexture(url: string) {
 export async function caricaCotto(cartella: string, nome: string): Promise<THREE.Group> {
   const g = new THREE.Group();
   g.name = nome;
-  const [gltf, fattori, ...mappe] = await Promise.all([
+  // fattori.json dice anche quali atlanti esistono (l'esterno, per esempio, non ha pareti)
+  const fattori = await fetch(`${cartella}/fattori.json`).then((r) => r.json() as Promise<Record<string, number>>);
+  const [gltf, ...mappe] = await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${cartella}/scena.glb`),
-    fetch(`${cartella}/fattori.json`).then((r) => r.json() as Promise<Record<string, number>>),
-    ...COTTI.map((n) => caricaTexture(`${cartella}/${n}.webp`)),
+    ...COTTI.map((n) => (n in fattori ? caricaTexture(`${cartella}/${n}.webp`) : Promise.resolve(null))),
   ]);
   gltf.scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     const i = COTTI.findIndex((n) => m.name.startsWith('RT_' + n));
-    if (i >= 0) {
+    if (i >= 0 && mappe[i]) {
       const f = fattori[COTTI[i]] ?? 1;
       (m.material as THREE.Material).dispose();
-      m.material = new THREE.MeshBasicMaterial({ name: COTTI[i] + '_cotto', map: mappe[i], color: new THREE.Color(f, f, f) });
+      m.material = new THREE.MeshBasicMaterial({ name: COTTI[i] + '_cotto', map: mappe[i]!, color: new THREE.Color(f, f, f) });
       return;
     }
     const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
