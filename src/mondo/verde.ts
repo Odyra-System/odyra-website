@@ -30,7 +30,7 @@ export async function caricaVerde(cartella: string): Promise<THREE.Group | null>
   try {
     const v = (await fetch(`${cartella}/verde.json`).then((r) => r.json())) as Verde;
     const [ta, tc] = await Promise.all([tex(`${cartella}/albero.webp`), tex(`${cartella}/cespuglio.webp`)]);
-    const base = sagoma(ta, 4.6, 4.9, 1);
+    const base = sagoma(ta, 5, 5, 0.75);
     for (const [x, z, s] of v.alberi) {
       const a = base.clone();
       a.position.set(x, -0.01, z);
@@ -38,7 +38,7 @@ export async function caricaVerde(cartella: string): Promise<THREE.Group | null>
       a.rotation.y = (x * 12.9898 + z * 78.233) % Math.PI; // ogni albero girato a caso, ma sempre uguale
       g.add(a);
     }
-    const cb = sagoma(tc, 1.3, 0.8, 1);
+    const cb = sagoma(tc, 1.3, 1.3, 0.7);
     for (const [x, z] of v.cespugli) {
       const c = cb.clone();
       c.position.set(x, 0.55, z);

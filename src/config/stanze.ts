@@ -32,7 +32,7 @@ export function stanzaDaPercorso(pathname: string): IdStanza {
 
 // Punti della telecamera. Ogni piano è una catena: si va da un punto all'altro passando per quelli in mezzo.
 export const PUNTI: Record<string, Punto> = {
-  esterno: { pos: [30, 2.2, 66], guarda: [-6, 16, 0], fov: 50 },
+  esterno: { pos: [28, 1.9, 64], guarda: [-4, 19, 0], fov: 56 },
   porta_fuori: { pos: [0, 1.7, 19], guarda: [0, 1.7, 8], fov: 55 },
   porta_dentro: { pos: [0, 1.7, 8], guarda: [0, 1.6, 0], fov: 60 },
   reception: { pos: [-1.5, 1.75, 2.6], guarda: [-4.2, 1.75, -2.4], fov: 55 },
