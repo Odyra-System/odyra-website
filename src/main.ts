@@ -7,7 +7,8 @@ import { Ascensore } from './mondo/ascensore';
 import { Regista } from './camera/regista';
 import { Router } from './nav/router';
 import { montaPannelli, mostraSezione } from './ui/pannelli';
-import { montaFumetto, dici } from './ui/fumetto';
+import { montaFumetto, dici, presenta } from './ui/fumetto';
+import { Voce as LivelloVoce } from './personaggio/voce';
 import { Voce } from './voce/voce';
 import { Overlay } from './ui/overlay';
 import { montaPrenota } from './ui/prenota';
@@ -25,6 +26,9 @@ import { caricaReceptionCotta } from './mondo/receptionCotta';
 import { statoRiflessi } from './mondo/pavimentoLucido';
 
 const parametri = new URLSearchParams(location.search);
+// nomi dei robot di ogni piano (gli stessi dei prompt dell'agente)
+const ROBOT: Record<string, string> = { reception: 'Vera', soluzioni: 'Leo', partner: 'Nina', tecnologia: 'Max', casi: 'Gaia' };
+
 
 async function avvia() {
   if (parametri.has('senza3d')) return;
@@ -69,7 +73,8 @@ async function avvia() {
   const arrivo0 = regista.suArrivo;
   regista.suArrivo = (id) => {
     arrivo0?.(id);
-    if (id === 'reception') montaPannelli();
+    montaPannelli(); // ogni piano ha i suoi pannelli a sezioni (l'esterno no: non fa niente)
+    if (id !== 'esterno' && !voce.microfono && !voce.attiva) presenta(ROBOT[id] ?? 'Vera');
     if (id !== 'esterno') void voce.piano(id);
   };
 
@@ -179,6 +184,7 @@ async function avvia() {
 // Pannelli, fumetto di Vera e voce valgono anche senza 3D (WebGL assente, ?senza3d, errori).
 montaPannelli();
 montaFumetto();
+presenta(ROBOT[stanzaDaPercorso(location.pathname)] ?? 'Vera'); // aperto direttamente su un piano: c'è il suo robot
 const voce = montaVoce();
 
 avvia().catch((e) => {
@@ -192,6 +198,9 @@ function montaVoce(): Voce {
   const testo = barra?.querySelector<HTMLElement>('.parla-testo');
   const tasto = barra?.querySelector<HTMLButtonElement>('.parla-tasto');
   const campo = barra?.querySelector<HTMLInputElement>('input');
+  let livello: LivelloVoce | null = null;
+  campo?.insertAdjacentHTML('afterend', '<button type="button" class="parla-invia" aria-label="Invia la domanda" hidden>➤</button>');
+  const invia = barra?.querySelector<HTMLButtonElement>('.parla-invia');
   tasto?.insertAdjacentHTML('afterbegin', '<span class="onda" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></span>');
   const voce = new Voce({
     vaiAlPiano: (p) => {
@@ -205,10 +214,19 @@ function montaVoce(): Voce {
     },
     mostraSpot: () => false, // lo spot arriva col file di Riccardo
     stato: (st) => {
-      barra?.classList.toggle('attiva', st === 'ascolta' || st === 'parla');
-      const t = { spenta: 'Parla con me', collego: 'Mi collego…', ascolta: 'Vera ti ascolta', parla: 'Vera parla', errore: 'Riprova' }[st];
+      barra?.classList.toggle('attiva', st === 'ascolta' || st === 'parla' || st === 'pensa');
+      const chi = ROBOT[document.body.dataset.stanza ?? ''] ?? 'Vera';
+      const t = { spenta: 'Parla con me', collego: 'Mi collego…', ascolta: `${chi} ti ascolta`, pensa: `${chi} ci pensa…`, parla: `${chi} parla`, errore: 'Riprova' }[st];
       if (testo) testo.textContent = t;
+      Robottino.agente.stato = st === 'ascolta' ? 'ascolta' : st === 'pensa' ? 'pensa' : st === 'parla' ? 'parla' : null;
       if (st === 'errore') dici('Non riesco a collegarmi adesso. Puoi scorrere i pannelli o prenotare una call.', false);
+    },
+    testo: (t) => dici(t, false),
+    traccia: (tr) => {
+      livello?.ctx.close().catch(() => {}); livello = null;
+      if (!tr) { Robottino.agente.livello = () => 0; return; }
+      const l = new LivelloVoce(new AudioContext(), new MediaStream([tr]));
+      livello = l; Robottino.agente.livello = (dt) => l.livello(dt);
     },
   });
   tasto?.addEventListener('click', () => {
@@ -216,11 +234,25 @@ function montaVoce(): Voce {
     // dopo una domanda scritta la voce è collegata ma muta: il tasto accende il microfono, non chiude
     if (voce.microfono) void voce.ferma(); else void voce.avvia(true).catch(() => {});
   });
-  campo?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !campo.value.trim()) return;
+  const manda = () => {
+    const q = campo?.value.trim(); if (!q || !campo) return;
     if (!voce.disponibile) { dici('Presto potrai scrivermi qui. Intanto scorri i pannelli con le frecce.', false); return; }
-    const q = campo.value.trim(); campo.value = '';
+    campo.value = ''; if (invia) invia.hidden = true;
+    dici('…', false);
     void voce.scrivi(q).catch(() => dici('Non riesco a rispondere adesso. Puoi scorrere i pannelli o prenotare una call.', false));
-  });
+  };
+  campo?.addEventListener('input', () => { if (invia) invia.hidden = !campo.value.trim(); });
+  campo?.addEventListener('keydown', (e) => { if (e.key === 'Enter') manda(); });
+  invia?.addEventListener('click', manda);
+  // Vera parte da sola al primo gesto del visitatore (i browser non fanno uscire audio prima di un clic).
+  // Una volta sola: se poi la spegne, resta spenta. Non parte sull'esterno né dalla barra (che ha il suo tasto).
+  const primoGesto = (e: Event) => {
+    const dove = e.target as Element | null;
+    if (dove?.closest('.parla')) return; // la barra fa da sé
+    if (document.body.dataset.stanza === 'esterno' || !voce.disponibile) return;
+    removeEventListener('pointerdown', primoGesto, true);
+    if (!voce.attiva) void voce.avvia(true).catch(() => {});
+  };
+  if (!new URLSearchParams(location.search).has('senzavoce')) addEventListener('pointerdown', primoGesto, true);
   return voce;
 }

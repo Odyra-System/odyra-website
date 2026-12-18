@@ -1,0 +1,37 @@
+{
+  "piano": "partner",
+  "sezioni": [
+    {
+      "id": "marchio",
+      "titolo": "Voi mettete il marchio. Noi il motore.",
+      "testo": "Per software house e gestionali verticali: offrite ai vostri clienti un agente AI col vostro nome, che risponde e scrive nella loro agenda.",
+      "punti": []
+    },
+    {
+      "id": "modello",
+      "titolo": "Come guadagnate.",
+      "testo": "",
+      "punti": [
+        {"chi": "Licenze all'ingrosso", "cosa": "una per cliente al mese, rivendute al prezzo che decidete voi."},
+        {"chi": "Scaglioni sul volume", "cosa": "più clienti attivate, più sale il vostro margine."},
+        {"chi": "Senza spendere", "cosa": "integrazione con le vostre API e dashboard nel vostro stile sono a carico nostro."}
+      ]
+    },
+    {
+      "id": "garanzie",
+      "titolo": "Le garanzie.",
+      "testo": "",
+      "punti": [
+        {"chi": "NDA", "cosa": "dal primo incontro."},
+        {"chi": "SLA professionali", "cosa": "tempi e disponibilità scritti nel contratto."},
+        {"chi": "White label", "cosa": "il vostro marchio davanti, noi dietro."}
+      ]
+    },
+    {
+      "id": "come-si-parte",
+      "titolo": "Come si parte.",
+      "testo": "Beta gratuita fino a 5 clienti per 60 giorni. L'integrazione con il vostro gestionale richiede al massimo 7 giorni lavorativi.",
+      "punti": []
+    }
+  ]
+}

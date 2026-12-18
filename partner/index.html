@@ -13,22 +13,30 @@
 <header class="testata"><a class="marchio" href="/"><img src="/logo-simbolo.svg" alt="" width="34" height="34"><span class="marchio-nome">Odyra</span></a>
 <nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/soluzioni/" data-stanza="soluzioni">Soluzioni</a></li><li><a href="/partner/" data-stanza="partner">Partner</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/casi/" data-stanza="casi">Casi</a></li></ul></nav>
 <a class="cta-demo" href="#prenota" data-prenota>Prenota una call</a></header>
-<main id="contenuto" class="scheda scheda-vetro">
-<p class="occhiello">02 <span>/</span> Partner</p>
-<h1>Voi mettete il marchio. Noi il motore.</h1>
-<p>Per software house e gestionali verticali: offrite ai vostri centri un agente AI col vostro nome, che risponde e scrive nella loro agenda.</p>
-<ul class="punti">
-<li>Licenze all'ingrosso, una per centro al mese, al prezzo che decidete voi.</li>
-<li>Scaglioni sul volume totale: più centri attivate, più sale il margine.</li>
-<li>Integrazione con le vostre API e dashboard nel vostro stile, a carico nostro.</li>
-<li>Beta gratuita fino a 5 centri per 60 giorni.</li>
-</ul>
+<main id="contenuto" class="scheda pannelli" data-pannelli="partner">
+<h1 class="occhiello">Partner</h1>
+<section class="sezione" data-sezione="marchio" aria-label="Voi mettete il marchio. Noi il motore.">
+<h2>Voi mettete il marchio. Noi il motore.</h2>
+<p>Per software house e gestionali verticali: offrite ai vostri clienti un agente AI col vostro nome, che risponde e scrive nella loro agenda.</p>
+</section>
+<section class="sezione" data-sezione="modello" aria-label="Come guadagnate.">
+<h2>Come guadagnate.</h2>
+<dl class="punti"><div><dt>Licenze all&#x27;ingrosso</dt><dd>una per cliente al mese, rivendute al prezzo che decidete voi.</dd></div><div><dt>Scaglioni sul volume</dt><dd>più clienti attivate, più sale il vostro margine.</dd></div><div><dt>Senza spendere</dt><dd>integrazione con le vostre API e dashboard nel vostro stile sono a carico nostro.</dd></div></dl>
+</section>
+<section class="sezione" data-sezione="garanzie" aria-label="Le garanzie.">
+<h2>Le garanzie.</h2>
+<dl class="punti"><div><dt>NDA</dt><dd>dal primo incontro.</dd></div><div><dt>SLA professionali</dt><dd>tempi e disponibilità scritti nel contratto.</dd></div><div><dt>White label</dt><dd>il vostro marchio davanti, noi dietro.</dd></div></dl>
+</section>
+<section class="sezione" data-sezione="come-si-parte" aria-label="Come si parte.">
+<h2>Come si parte.</h2>
+<p>Beta gratuita fino a 5 clienti per 60 giorni. L&#x27;integrazione con il vostro gestionale richiede al massimo 7 giorni lavorativi.</p>
+</section>
 <div class="azioni"><a class="bottone primario" href="/tecnologia/">Prosegui: Tecnologia <span aria-hidden="true">→</span></a>
 <a class="bottone fantasma" href="#prenota" data-prenota>Prenota una call</a></div>
 </main>
 <div class="parla" aria-label="Assistente">
-<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" disabled aria-label="Scrivi una domanda (presto)">
-<button type="button" disabled title="Arriva con la voce"><span class="mic" aria-hidden="true"></span>Parla con me</button></div>
+<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda a Vera">
+<button type="button" class="parla-tasto"><span class="mic" aria-hidden="true"></span><span class="parla-testo">Parla con me</span></button></div>
 <div id="scena" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

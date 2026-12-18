@@ -1,0 +1,37 @@
+{
+  "piano": "tecnologia",
+  "sezioni": [
+    {
+      "id": "prenotazione",
+      "titolo": "Come nasce una prenotazione.",
+      "testo": "",
+      "punti": [
+        {"chi": "1", "cosa": "il cliente chiama o scrive, a qualsiasi ora."},
+        {"chi": "2", "cosa": "l'agente lo riconosce e legge gli orari davvero liberi nel gestionale."},
+        {"chi": "3", "cosa": "prenota con le regole del centro e conferma solo quando il gestionale risponde."}
+      ]
+    },
+    {
+      "id": "motore",
+      "titolo": "Un solo motore, configurato per ogni sede.",
+      "testo": "Un nucleo comune e un connettore per ogni gestionale, con test che verificano ogni scrittura. Le differenze tra sedi stanno nella configurazione, non nel codice.",
+      "punti": []
+    },
+    {
+      "id": "regole",
+      "titolo": "Le regole importanti stanno nel codice.",
+      "testo": "Quello che non si può sbagliare non è affidato a un prompt: è scritto nel codice. Il modello capisce e sceglie, il codice decide cosa è permesso.",
+      "punti": []
+    },
+    {
+      "id": "conformita",
+      "titolo": "Europa e trasparenza.",
+      "testo": "",
+      "punti": [
+        {"chi": "AI dichiarata", "cosa": "l'agente dice sempre di essere un'intelligenza artificiale (AI Act, art. 50)."},
+        {"chi": "Dati in Europa", "cosa": "server e dati in UE, trattati secondo il GDPR."},
+        {"chi": "Integrazione", "cosa": "al massimo 7 giorni lavorativi per collegare un gestionale nuovo."}
+      ]
+    }
+  ]
+}

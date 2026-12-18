@@ -54,6 +54,8 @@ export class Robottino {
   ridotto = false;                      // movimento ridotto: niente galleggiamento ampio
   prePasso: ((dt: number) => void) | null = null; // logica in più (es. la receptionist)
   static sguardo: THREE.Vector3 | null = null;   // di solito la telecamera: tutti ti guardano
+  // l'agente vocale collegato: quando c'è, il robot che si vede ascolta, pensa e parla con lui
+  static agente: { stato: Stato | null; livello: (dt: number) => number } = { stato: null, livello: () => 0 };
   private orbita: THREE.Object3D | null = null;
 
   private t = Math.random() * 10;
@@ -118,7 +120,11 @@ export class Robottino {
   // da chiamare a ogni fotogramma mentre il robottino si vede
   aggiorna(dt: number) {
     this.t += dt;
-    const t = this.t, s = this.stato, sc = this.sc;
+    const ag = Robottino.agente;
+    const s: Stato = this.stato === 'guida' || !ag.stato ? this.stato : ag.stato;
+    if (ag.stato === 'parla') this.livello = ag.livello(dt);
+    else if (ag.stato) this.livello = 0;
+    const t = this.t, sc = this.sc;
 
     // battito delle palpebre, ogni 2,5-5,5 s (non mentre pensa)
     this.prossimoBattito -= dt;

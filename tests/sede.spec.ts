@@ -8,7 +8,7 @@ const arrivato = (p: Page, id: string) =>
   }, id, { timeout: 60_000 });
 
 test('ogni stanza ha il suo testo nell\'HTML, senza JavaScript', async ({ request }) => {
-  for (const [url, testo] of [['/', 'Ogni chiamata, di ogni sede'], ['/reception/', 'La voce è la nuova interfaccia.'], ['/soluzioni/', 'L\'agenda si riempie'], ['/partner/', 'Voi mettete il marchio'], ['/tecnologia/', 'Come nasce una prenotazione'], ['/casi/', 'Agenti in produzione']]) {
+  for (const [url, testo] of [['/', 'Ogni chiamata, di ogni sede'], ['/reception/', 'La voce è la nuova interfaccia.'], ['/soluzioni/', 'Il tuo gestionale, quando parla.'], ['/partner/', 'Voi mettete il marchio'], ['/tecnologia/', 'Come nasce una prenotazione'], ['/casi/', 'Agenti in produzione']]) {
     const html = await (await request.get(url)).text();
     expect(html).toMatch(/<h1[ >]/);
     expect(html).toContain(testo);
@@ -122,4 +122,34 @@ test('reception: pannelli a sezioni e fumetto di Vera', async ({ page }) => {
   await pannelli.getByRole('link', { name: /Tecnologia/ }).click();
   await arrivato(page, 'tecnologia');
   expect(await page.locator('body a[href^="http"]').count()).toBe(0);
+});
+
+test('piani: pannelli a sezioni anche ai piani, barra della voce presente', async ({ page }) => {
+  await page.goto('/partner/');
+  await pronto(page);
+  await arrivato(page, 'partner');
+  const pannelli = page.locator('main[data-pannelli="partner"]');
+  await expect(pannelli.locator('.pannelli-tratti i')).toHaveCount(4);
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Voi mettete il marchio. Noi il motore.');
+  await pannelli.getByRole('button', { name: 'Sezione successiva' }).click();
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Come guadagnate.');
+  await expect(page.locator('.parla')).toBeVisible();
+  await expect(page.locator('.fumetto')).toContainText('NINA');
+});
+
+test('domanda scritta: compare il tasto invia, il fumetto risponde; ai piani il fumetto è del robot del piano', async ({ page }) => {
+  await page.goto('/reception/');
+  await pronto(page);
+  await arrivato(page, 'reception');
+  const campo = page.locator('.parla input');
+  const invia = page.getByRole('button', { name: 'Invia la domanda' });
+  await expect(invia).toBeHidden();
+  await campo.fill('Chi siete?');
+  await expect(invia).toBeVisible();
+  await invia.click();
+  await expect(campo).toHaveValue(/Chi siete\?|^$/);
+  await expect(page.locator('.fumetto')).toContainText(/Presto potrai scrivermi|…/); // qui la voce non è configurata
+  await page.getByRole('navigation').getByRole('link', { name: 'Tecnologia' }).click();
+  await arrivato(page, 'tecnologia');
+  await expect(page.locator('.fumetto')).toContainText('MAX');
 });

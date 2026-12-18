@@ -75,7 +75,7 @@ a { color: var(--cyan-hi); }
 .con-3d .parla { display: none; position: fixed; left: 50%; bottom: clamp(18px, 4vh, 44px); translate: -50% 0; z-index: 10; align-items: center; gap: 12px;
   width: min(620px, calc(100vw - 32px)); padding: 8px 8px 8px 20px; border-radius: 999px; background: rgba(6, 16, 32, .78); border: 1px solid #ffffff22;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: opacity .35s; }
-.con-3d body[data-stanza="reception"] .parla { display: flex; }
+.con-3d body[data-stanza]:not([data-stanza="esterno"]) .parla { display: flex; } /* ogni piano ha il suo robot che parla */
 .in-viaggio .parla { opacity: 0; pointer-events: none; }
 /* velo scuro a sinistra dietro i testi grandi, per leggerli sopra la scena */
 .con-3d body[data-stanza="esterno"]::before, .con-3d body[data-stanza="reception"]::before { content: ''; position: fixed; inset: 0; z-index: 5; pointer-events: none;
@@ -182,7 +182,7 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 
 /* Fumetto di Vera */
 .fumetto { display: none; }
-.con-3d body[data-stanza="reception"] .fumetto { display: block; position: fixed; z-index: 11; left: 60%; top: 25%; width: min(300px, 40vw);
+.con-3d body[data-stanza]:not([data-stanza="esterno"]) .fumetto { display: block; position: fixed; z-index: 11; left: 60%; top: 25%; width: min(300px, 40vw);
   padding: 18px 20px; border-radius: 20px 20px 20px 4px; background: #fff; color: var(--ink); box-shadow: 0 10px 40px #0008; font-size: 15.5px; line-height: 1.45; }
 .in-viaggio .fumetto { opacity: 0; pointer-events: none; }
 .fumetto-nome { margin: 0 0 8px; font: 800 12px/1 var(--font); letter-spacing: .2em; color: #0C7FB0; }
@@ -199,3 +199,7 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 .pannelli .punti dt { min-width: 118px; }
 .pannelli .punti dt a { color: var(--cyan-hi); text-decoration: none; }
 .pannelli .punti dt a:hover { text-decoration: underline; }
+
+/* tasto invia della domanda scritta */
+.parla-invia { background: none !important; color: var(--cyan-hi) !important; padding: 10px !important; font-size: 20px !important; }
+.parla-invia[hidden] { display: none !important; }

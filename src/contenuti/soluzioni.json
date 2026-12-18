@@ -1,0 +1,34 @@
+{
+  "piano": "soluzioni",
+  "sezioni": [
+    {
+      "id": "cosa-diventa",
+      "titolo": "Il tuo gestionale, quando parla.",
+      "testo": "I tuoi clienti hanno già il tuo software. Noi gli diamo una voce: risponde, capisce e lavora dentro il gestionale, col tuo marchio.",
+      "punti": []
+    },
+    {
+      "id": "agenti",
+      "titolo": "Cosa fanno gli agenti.",
+      "testo": "",
+      "punti": [
+        {"chi": "Centralino AI", "cosa": "risponde al numero di sempre, anche fuori orario e quando la reception è occupata."},
+        {"chi": "Segretaria AI", "cosa": "prenota, sposta e disdice nel gestionale, con le regole di ogni sede."},
+        {"chi": "WhatsApp", "cosa": "conferme e promemoria dal numero della sede."},
+        {"chi": "Richiamata", "cosa": "chi lascia un contatto viene richiamato in pochi minuti."}
+      ]
+    },
+    {
+      "id": "fatto-davvero",
+      "titolo": "«Fatto» vuol dire fatto.",
+      "testo": "L'agente dice che una prenotazione è confermata solo quando il gestionale la conferma. Nessun appuntamento inventato, nessun doppione, l'esito sempre comunicato.",
+      "punti": []
+    },
+    {
+      "id": "in-arrivo",
+      "titolo": "In arrivo.",
+      "testo": "Dal 2027 nuovi prodotti, anche fisici, e il comando vocale dentro il gestionale: chi lo usa potrà chiedergli le cose a voce. Questo piano li ospiterà man mano che escono.",
+      "punti": []
+    }
+  ]
+}

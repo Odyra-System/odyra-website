@@ -7,7 +7,11 @@ export type Azioni = {
   mostraSezione: (sezione: string) => boolean;
   apriCalendario: () => boolean;
   mostraSpot: () => boolean;
-  stato: (s: 'spenta' | 'collego' | 'ascolta' | 'parla' | 'errore') => void;
+  stato: (s: 'spenta' | 'collego' | 'ascolta' | 'pensa' | 'parla' | 'errore') => void;
+  /** testo di quello che il robot sta dicendo (cresce mentre parla) */
+  testo: (t: string) => void;
+  /** traccia audio del robot: serve alla bocca */
+  traccia: (t: MediaStreamTrack | null) => void;
 };
 
 const BIGLIETTO = import.meta.env.VITE_BIGLIETTO_URL as string | undefined;
@@ -47,14 +51,23 @@ export class Voce {
       const room = new Room({ adaptiveStream: false });
       this.registra(room);
       room.on(RoomEvent.TrackSubscribed, (t: RemoteTrack) => {
-        if (t.kind === Track.Kind.Audio) { const el = t.attach(); el.dataset.voce = 'agente'; document.body.appendChild(el); }
+        if (t.kind !== Track.Kind.Audio) return;
+        const el = t.attach(); el.dataset.voce = 'agente'; document.body.appendChild(el);
+        this.azioni.traccia(t.mediaStreamTrack);
       });
       room.on(RoomEvent.ParticipantAttributesChanged, (_c, p) => {
         const s = p.attributes['lk.agent.state'];
         if (s === 'speaking') this.azioni.stato('parla');
-        else if (s === 'listening' || s === 'thinking') this.azioni.stato('ascolta');
+        else if (s === 'thinking') this.azioni.stato('pensa');
+        else if (s === 'listening') this.azioni.stato('ascolta');
       });
-      room.on(RoomEvent.Disconnected, () => { if (this.room === room) this.room = null; this.azioni.stato('spenta'); });
+      // parole del robot in diretta (trascrizione della sua voce): vanno nel fumetto
+      room.registerTextStreamHandler('lk.transcription', async (reader, chi) => {
+        if (chi.identity === room.localParticipant.identity) return; // le parole del visitatore no
+        let testo = '';
+        for await (const pezzo of reader) { testo += pezzo; this.azioni.testo(testo); }
+      });
+      room.on(RoomEvent.Disconnected, () => { this.azioni.traccia(null); if (this.room === room) this.room = null; this.azioni.stato('spenta'); });
       // l'agente se ne va (fine visita, errore): si chiude anche qui, il tasto torna «Parla con me»
       room.on(RoomEvent.ParticipantDisconnected, (p) => { if (eAgente(p)) void this.ferma(); });
       await room.connect(url, token);

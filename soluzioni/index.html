@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soluzioni: centralino e segretaria AI per gruppi multi-sede | Odyra</title>
-<meta name="description" content="Un agente AI che risponde a ogni chiamata, prenota nel gestionale, conferma e ricorda su WhatsApp. Per gruppi multi-sede, da 84 € per sede al mese, dopo un audit gratuito delle chiamate.">
+<title>Soluzioni: il tuo gestionale, quando parla | Odyra</title>
+<meta name="description" content="Centralino AI, segretaria AI che prenota, sposta e disdice nel gestionale, WhatsApp e richiamata: gli agenti vocali Odyra col marchio della tua software house.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/src/ui/stile.css">
 </head>
@@ -13,23 +13,30 @@
 <header class="testata"><a class="marchio" href="/"><img src="/logo-simbolo.svg" alt="" width="34" height="34"><span class="marchio-nome">Odyra</span></a>
 <nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/soluzioni/" data-stanza="soluzioni">Soluzioni</a></li><li><a href="/partner/" data-stanza="partner">Partner</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/casi/" data-stanza="casi">Casi</a></li></ul></nav>
 <a class="cta-demo" href="#prenota" data-prenota>Prenota una call</a></header>
-<main id="contenuto" class="scheda scheda-vetro">
-<p class="occhiello">01 <span>/</span> Soluzioni</p>
-<h1>Il telefono squilla. L'agenda si riempie.</h1>
-<p>Per gruppi multi-sede di servizi su appuntamento.</p>
-<ul class="punti">
-<li><strong>Centralino AI</strong>: risponde al numero di sempre, anche fuori orario e quando la reception è occupata.</li>
-<li><strong>Segretaria AI</strong>: prenota, sposta e disdice nel gestionale, con le regole di ogni sede. Dice “fatto” solo quando il gestionale conferma.</li>
-<li><strong>WhatsApp</strong>: conferme e promemoria dal numero della sede.</li>
-<li><strong>Richiamata</strong>: chi lascia un contatto viene richiamato in pochi minuti.</li>
-</ul>
-<p>Da 84 € per sede al mese, voce e WhatsApp inclusi, dopo un audit gratuito delle chiamate.</p>
+<main id="contenuto" class="scheda pannelli" data-pannelli="soluzioni">
+<h1 class="occhiello">Soluzioni</h1>
+<section class="sezione" data-sezione="cosa-diventa" aria-label="Il tuo gestionale, quando parla.">
+<h2>Il tuo gestionale, quando parla.</h2>
+<p>I tuoi clienti hanno già il tuo software. Noi gli diamo una voce: risponde, capisce e lavora dentro il gestionale, col tuo marchio.</p>
+</section>
+<section class="sezione" data-sezione="agenti" aria-label="Cosa fanno gli agenti.">
+<h2>Cosa fanno gli agenti.</h2>
+<dl class="punti"><div><dt>Centralino AI</dt><dd>risponde al numero di sempre, anche fuori orario e quando la reception è occupata.</dd></div><div><dt>Segretaria AI</dt><dd>prenota, sposta e disdice nel gestionale, con le regole di ogni sede.</dd></div><div><dt>WhatsApp</dt><dd>conferme e promemoria dal numero della sede.</dd></div><div><dt>Richiamata</dt><dd>chi lascia un contatto viene richiamato in pochi minuti.</dd></div></dl>
+</section>
+<section class="sezione" data-sezione="fatto-davvero" aria-label="«Fatto» vuol dire fatto.">
+<h2>«Fatto» vuol dire fatto.</h2>
+<p>L&#x27;agente dice che una prenotazione è confermata solo quando il gestionale la conferma. Nessun appuntamento inventato, nessun doppione, l&#x27;esito sempre comunicato.</p>
+</section>
+<section class="sezione" data-sezione="in-arrivo" aria-label="In arrivo.">
+<h2>In arrivo.</h2>
+<p>Dal 2027 nuovi prodotti, anche fisici, e il comando vocale dentro il gestionale: chi lo usa potrà chiedergli le cose a voce. Questo piano li ospiterà man mano che escono.</p>
+</section>
 <div class="azioni"><a class="bottone primario" href="/partner/">Prosegui: Partner <span aria-hidden="true">→</span></a>
 <a class="bottone fantasma" href="#prenota" data-prenota>Prenota una call</a></div>
 </main>
 <div class="parla" aria-label="Assistente">
-<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" disabled aria-label="Scrivi una domanda (presto)">
-<button type="button" disabled title="Arriva con la voce"><span class="mic" aria-hidden="true"></span>Parla con me</button></div>
+<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda a Vera">
+<button type="button" class="parla-tasto"><span class="mic" aria-hidden="true"></span><span class="parla-testo">Parla con me</span></button></div>
 <div id="scena" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

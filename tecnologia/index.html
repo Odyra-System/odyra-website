@@ -13,21 +13,30 @@
 <header class="testata"><a class="marchio" href="/"><img src="/logo-simbolo.svg" alt="" width="34" height="34"><span class="marchio-nome">Odyra</span></a>
 <nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/soluzioni/" data-stanza="soluzioni">Soluzioni</a></li><li><a href="/partner/" data-stanza="partner">Partner</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/casi/" data-stanza="casi">Casi</a></li></ul></nav>
 <a class="cta-demo" href="#prenota" data-prenota>Prenota una call</a></header>
-<main id="contenuto" class="scheda scheda-vetro">
-<p class="occhiello">03 <span>/</span> Tecnologia</p>
-<h1>Come nasce una prenotazione</h1>
-<ol class="passi">
-<li>Il cliente chiama o scrive, a qualsiasi ora.</li>
-<li>L'agente lo riconosce e legge gli orari davvero liberi nel gestionale.</li>
-<li>Prenota con le regole del centro e conferma solo quando il gestionale risponde.</li>
-</ol>
-<p>Un solo motore, configurato sede per sede. Le regole che non si possono sbagliare sono scritte nel codice, non solo in un prompt. L'agente dice sempre di essere un'AI.</p>
+<main id="contenuto" class="scheda pannelli" data-pannelli="tecnologia">
+<h1 class="occhiello">Tecnologia</h1>
+<section class="sezione" data-sezione="prenotazione" aria-label="Come nasce una prenotazione.">
+<h2>Come nasce una prenotazione.</h2>
+<dl class="punti"><div><dt>1</dt><dd>il cliente chiama o scrive, a qualsiasi ora.</dd></div><div><dt>2</dt><dd>l&#x27;agente lo riconosce e legge gli orari davvero liberi nel gestionale.</dd></div><div><dt>3</dt><dd>prenota con le regole del centro e conferma solo quando il gestionale risponde.</dd></div></dl>
+</section>
+<section class="sezione" data-sezione="motore" aria-label="Un solo motore, configurato per ogni sede.">
+<h2>Un solo motore, configurato per ogni sede.</h2>
+<p>Un nucleo comune e un connettore per ogni gestionale, con test che verificano ogni scrittura. Le differenze tra sedi stanno nella configurazione, non nel codice.</p>
+</section>
+<section class="sezione" data-sezione="regole" aria-label="Le regole importanti stanno nel codice.">
+<h2>Le regole importanti stanno nel codice.</h2>
+<p>Quello che non si può sbagliare non è affidato a un prompt: è scritto nel codice. Il modello capisce e sceglie, il codice decide cosa è permesso.</p>
+</section>
+<section class="sezione" data-sezione="conformita" aria-label="Europa e trasparenza.">
+<h2>Europa e trasparenza.</h2>
+<dl class="punti"><div><dt>AI dichiarata</dt><dd>l&#x27;agente dice sempre di essere un&#x27;intelligenza artificiale (AI Act, art. 50).</dd></div><div><dt>Dati in Europa</dt><dd>server e dati in UE, trattati secondo il GDPR.</dd></div><div><dt>Integrazione</dt><dd>al massimo 7 giorni lavorativi per collegare un gestionale nuovo.</dd></div></dl>
+</section>
 <div class="azioni"><a class="bottone primario" href="/casi/">Prosegui: Casi e risultati <span aria-hidden="true">→</span></a>
 <a class="bottone fantasma" href="#prenota" data-prenota>Prenota una call</a></div>
 </main>
 <div class="parla" aria-label="Assistente">
-<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" disabled aria-label="Scrivi una domanda (presto)">
-<button type="button" disabled title="Arriva con la voce"><span class="mic" aria-hidden="true"></span>Parla con me</button></div>
+<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda a Vera">
+<button type="button" class="parla-tasto"><span class="mic" aria-hidden="true"></span><span class="parla-testo">Parla con me</span></button></div>
 <div id="scena" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

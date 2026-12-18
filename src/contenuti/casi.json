@@ -1,0 +1,28 @@
+{
+  "piano": "casi",
+  "sezioni": [
+    {
+      "id": "in-produzione",
+      "titolo": "Agenti in produzione, non in demo.",
+      "testo": "Lavorano ogni giorno dentro gestionali veri, con partner solidi e consolidati in tutto il territorio nazionale.",
+      "punti": []
+    },
+    {
+      "id": "numeri",
+      "titolo": "I numeri.",
+      "testo": "",
+      "punti": [
+        {"chi": "10.000+", "cosa": "chiamate gestite."},
+        {"chi": "7.000+", "cosa": "conversazioni WhatsApp."},
+        {"chi": "84.000 €", "cosa": "di servizi messi in agenda, a prezzo di listino."},
+        {"chi": "40%", "cosa": "delle richieste arrivate a centro chiuso."}
+      ]
+    },
+    {
+      "id": "prossimo",
+      "titolo": "Il prossimo caso è il vostro.",
+      "testo": "Prenota una call: ti mostriamo l'agente al lavoro e come si collega al tuo gestionale.",
+      "punti": []
+    }
+  ]
+}

@@ -28,6 +28,15 @@ export function montaFumetto() {
   });
 }
 
+/** Il fumetto passa al robot del piano: nome in alto e una presentazione breve. */
+export function presenta(chi: string, saluto?: string) {
+  if (!el) return;
+  el.querySelector('.fumetto-nome')!.textContent = `${chi.toUpperCase()} · ASSISTENTE AI`;
+  el.setAttribute('aria-label', `${chi}, assistente AI`);
+  if (chi === 'Vera') dici(saluto ?? SALUTO);
+  else dici(saluto ?? `Ciao, sono ${chi}. Premi «Parla con me» o scrivimi una domanda.`, false);
+}
+
 /** Cambia il testo del fumetto; con scelte=false nasconde i bottoni. */
 export function dici(testo: string, scelte = true) {
   if (!el) return;
