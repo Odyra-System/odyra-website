@@ -26,6 +26,9 @@ import { caricaReceptionCotta } from './mondo/receptionCotta';
 import { statoRiflessi } from './mondo/pavimentoLucido';
 
 const parametri = new URLSearchParams(location.search);
+// assegnata da montaVoce: fa partire la voce da sola (primo gesto, ingresso nell'edificio)
+let avviaDaSola: (stanza?: string) => void = () => {};
+
 // nomi dei robot di ogni piano (gli stessi dei prompt dell'agente)
 const ROBOT: Record<string, string> = { reception: 'Vera', soluzioni: 'Leo', partner: 'Nina', tecnologia: 'Max', casi: 'Gaia' };
 
@@ -74,11 +77,13 @@ async function avvia() {
   regista.suArrivo = (id) => {
     arrivo0?.(id);
     montaPannelli(); // ogni piano ha i suoi pannelli a sezioni (l'esterno no: non fa niente)
-    if (id !== 'esterno') {
-      if (voce.attiva) nome(ROBOT[id] ?? 'Vera'); // la voce è collegata: cambia chi parla, il testo arriva dalla voce
-      else presenta(ROBOT[id] ?? 'Vera');
+    if (id === 'esterno') { void voce.ferma(); return; } // fuori dall'edificio non parla nessuno
+    void voce.piano(id); // prima di tutto: se la voce parte adesso, parte già col robot di questo piano
+    if (voce.attiva) nome(ROBOT[id] ?? 'Vera'); // la voce è collegata: cambia chi parla, il testo arriva dalla voce
+    else {
+      presenta(ROBOT[id] ?? 'Vera');
+      avviaDaSola(id); // entri dall'esterno con un clic già fatto: il robot ti saluta appena arrivi
     }
-    if (id !== 'esterno') void voce.piano(id);
   };
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
@@ -202,6 +207,14 @@ function montaVoce(): Voce {
   const tasto = barra?.querySelector<HTMLButtonElement>('.parla-tasto');
   const campo = barra?.querySelector<HTMLInputElement>('input');
   let livello: LivelloVoce | null = null;
+  let giaPartita = new URLSearchParams(location.search).has('senzavoce');
+  avviaDaSola = (stanza = document.body.dataset.stanza) => {
+    if (giaPartita || voce.attiva || !stanza || stanza === 'esterno') return;
+    if (!(navigator.userActivation?.hasBeenActive ?? false)) return; // senza un clic l'audio non partirebbe
+    giaPartita = true;
+    document.documentElement.dataset.vocePartita = stanza; // per i test: dove è partita
+    if (voce.disponibile) void voce.avvia(true).catch(() => {});
+  };
   campo?.insertAdjacentHTML('afterend', '<button type="button" class="parla-invia" aria-label="Invia la domanda" hidden>➤</button>');
   const invia = barra?.querySelector<HTMLButtonElement>('.parla-invia');
   tasto?.insertAdjacentHTML('afterbegin', '<span class="onda" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></span>');
@@ -247,15 +260,14 @@ function montaVoce(): Voce {
   campo?.addEventListener('input', () => { if (invia) invia.hidden = !campo.value.trim(); });
   campo?.addEventListener('keydown', (e) => { if (e.key === 'Enter') manda(); });
   invia?.addEventListener('click', manda);
-  // Vera parte da sola al primo gesto del visitatore (i browser non fanno uscire audio prima di un clic).
-  // Una volta sola: se poi la spegne, resta spenta. Non parte sull'esterno né dalla barra (che ha il suo tasto).
+  // Il robot parte da solo al primo gesto del visitatore dentro l'edificio (i browser non fanno uscire audio
+  // prima di un clic). Mai sull'esterno. Una volta sola: se il visitatore la spegne, resta spenta.
   const primoGesto = (e: Event) => {
-    const dove = e.target as Element | null;
-    if (dove?.closest('.parla')) return; // la barra fa da sé
-    if (document.body.dataset.stanza === 'esterno' || !voce.disponibile) return;
-    removeEventListener('pointerdown', primoGesto, true);
-    if (!voce.attiva) void voce.avvia(true).catch(() => {});
+    if ((e.target as Element | null)?.closest('.parla')) return; // la barra fa da sé
+    if (document.body.dataset.stanza === 'esterno') return;       // gesto sull'esterno: aspetta di entrare
+    avviaDaSola();
   };
   if (!new URLSearchParams(location.search).has('senzavoce')) addEventListener('pointerdown', primoGesto, true);
+  tasto?.addEventListener('click', () => { giaPartita = true; }); // scelta del visitatore: niente più partenze da sole
   return voce;
 }

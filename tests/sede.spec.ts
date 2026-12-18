@@ -153,3 +153,18 @@ test('domanda scritta: compare il tasto invia, il fumetto risponde; ai piani il 
   await arrivato(page, 'tecnologia');
   await expect(page.locator('.fumetto')).toContainText('MAX');
 });
+
+test('voce: mai sull\'esterno, parte da sola entrando in reception', async ({ page }) => {
+  await page.goto('/');
+  await pronto(page);
+  await arrivato(page, 'esterno');
+  await page.mouse.click(400, 300); // clic sull'esterno
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => document.documentElement.dataset.vocePartita)).toBeUndefined();
+  await page.getByRole('link', { name: /Entra nella sede/ }).click();
+  await arrivato(page, 'reception');
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vocePartita)).toBe('reception');
+  await page.getByRole('navigation').getByRole('link', { name: 'Esterno' }).click();
+  await arrivato(page, 'esterno');
+  await expect(page.locator('main[data-pannelli]')).toHaveCount(0);
+});
