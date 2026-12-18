@@ -3,34 +3,56 @@
   "sezioni": [
     {
       "id": "marchio",
-      "titolo": "Voi mettete il marchio. Noi il motore.",
-      "testo": "Per software house e gestionali verticali: offrite ai vostri clienti un agente AI col vostro nome, che risponde e scrive nella loro agenda.",
+      "titolo": "Il vostro marchio. Il nostro motore.",
+      "testo": "Dietro ogni grande software c'è una scelta di campo. Odyra è una piattaforma collaudata sul campo: ogni mese gestisce, per molti partner, migliaia di minuti di conversazione, e negli ultimi mesi ha restituito alle aziende oltre 80.000 euro di servizi recuperati.\n\nQuesta forza la mettiamo a disposizione delle software house e dei gestionali verticali. I vostri clienti avranno un agente AI che porta il vostro nome, comprende, decide e opera nella loro agenda come il migliore dei collaboratori.",
       "punti": []
     },
     {
       "id": "modello",
-      "titolo": "Come guadagnate.",
+      "titolo": "Un modello costruito per crescere insieme.",
       "testo": "",
       "punti": [
-        {"chi": "Licenze all'ingrosso", "cosa": "una per cliente al mese, rivendute al prezzo che decidete voi."},
-        {"chi": "Scaglioni sul volume", "cosa": "più clienti attivate, più sale il vostro margine."},
-        {"chi": "Senza spendere", "cosa": "integrazione con le vostre API e dashboard nel vostro stile sono a carico nostro."}
+        {
+          "chi": "Licenze all'ingrosso",
+          "cosa": "una licenza per ciascun cliente, al mese, rivenduta alle condizioni che stabilite voi."
+        },
+        {
+          "chi": "Revenue sharing",
+          "cosa": "una quota dei ricavi generati sui vostri clienti torna a voi, mese dopo mese. Il vostro successo è il nostro, letteralmente."
+        },
+        {
+          "chi": "Scaglioni sul volume",
+          "cosa": "più clienti attivate, più cresce il vostro margine."
+        },
+        {
+          "chi": "Senza spendere",
+          "cosa": "l'integrazione con le vostre API e la dashboard nel vostro stile sono interamente a carico nostro."
+        }
       ]
     },
     {
       "id": "garanzie",
-      "titolo": "Le garanzie.",
+      "titolo": "Garanzie da partner, non da fornitore.",
       "testo": "",
       "punti": [
-        {"chi": "NDA", "cosa": "dal primo incontro."},
-        {"chi": "SLA professionali", "cosa": "tempi e disponibilità scritti nel contratto."},
-        {"chi": "White label", "cosa": "il vostro marchio davanti, noi dietro."}
+        {
+          "chi": "NDA",
+          "cosa": "riservatezza assoluta, dal primo incontro."
+        },
+        {
+          "chi": "SLA professionali",
+          "cosa": "tempi di risposta e disponibilità sanciti per contratto."
+        },
+        {
+          "chi": "White label",
+          "cosa": "in primo piano il vostro marchio; la nostra tecnologia lavora, invisibile, dietro le quinte."
+        }
       ]
     },
     {
       "id": "come-si-parte",
-      "titolo": "Come si parte.",
-      "testo": "Beta gratuita fino a 5 clienti per 60 giorni. L'integrazione con il vostro gestionale richiede al massimo 7 giorni lavorativi.",
+      "titolo": "L'avvio.",
+      "testo": "Una beta gratuita fino a 5 clienti per 60 giorni, per toccare con mano i risultati prima di ogni impegno. In non più di 7 giorni lavorativi il vostro gestionale parla la lingua dell'intelligenza artificiale.",
       "punti": []
     }
   ]
