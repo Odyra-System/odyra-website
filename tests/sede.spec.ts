@@ -130,9 +130,9 @@ test('piani: pannelli a sezioni anche ai piani, barra della voce presente', asyn
   await arrivato(page, 'partner');
   const pannelli = page.locator('main[data-pannelli="partner"]');
   await expect(pannelli.locator('.pannelli-tratti button')).toHaveCount(4);
-  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Voi mettete il marchio. Noi il motore.');
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Il vostro marchio. Il nostro motore.');
   await pannelli.getByRole('button', { name: 'Sezione successiva' }).click();
-  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Come guadagnate.');
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Un modello costruito per crescere insieme.');
   await expect(page.locator('.parla')).toBeVisible();
   await expect(page.locator('.fumetto')).toContainText('NINA');
 });
@@ -175,10 +175,36 @@ test('pannelli senza parlare: «Leggi tutto» apre tutte le sezioni, i tratti po
   await arrivato(page, 'tecnologia');
   const pannelli = page.locator('main[data-pannelli="tecnologia"]');
   await pannelli.getByRole('button', { name: /Sezione 3:/ }).click();
-  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Le regole importanti stanno nel codice.');
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Ragiona come un esperto.');
   await pannelli.getByRole('button', { name: 'Leggi tutto' }).click();
-  await expect(pannelli.locator('.sezione:visible')).toHaveCount(4);
+  await expect(pannelli.locator('.sezione:visible')).toHaveCount(5);
   await page.screenshot({ path: 'shots/pannelli-aperti.png' });
   await pannelli.getByRole('button', { name: 'Chiudi' }).click();
   await expect(pannelli.locator('.sezione:visible')).toHaveCount(1);
 });
+
+test('casi: schermo con l\'anteprima e «Guarda la demo» apre il video senza uscire dalla sede', async ({ page }) => {
+  await page.goto('/casi/?senzavoce');
+  await pronto(page);
+  await arrivato(page, 'casi');
+  await page.getByRole('button', { name: /Guarda la demo/ }).click();
+  const d = page.locator('dialog.spot');
+  await expect(d).toBeVisible();
+  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/casi.mp4');
+  await d.getByRole('button', { name: 'Chiudi' }).click();
+  await expect(d).toBeHidden();
+});
+
+for (const piano of ['soluzioni', 'partner']) {
+  test(`${piano}: «Guarda il video» apre lo spot del piano`, async ({ page }) => {
+    await page.goto(`/${piano}/?senzavoce`);
+    await pronto(page);
+    await arrivato(page, piano);
+    await page.getByRole('button', { name: /Guarda il video/ }).click();
+    const d = page.locator('dialog.spot');
+    await expect(d).toBeVisible();
+    await expect(d.locator('video')).toHaveAttribute('src', `/video/spot/${piano}.mp4`);
+    await d.getByRole('button', { name: 'Chiudi' }).click();
+    await expect(d).toBeHidden();
+  });
+}

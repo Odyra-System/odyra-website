@@ -12,6 +12,7 @@ import { Voce as LivelloVoce } from './personaggio/voce';
 import { Voce } from './voce/voce';
 import { Overlay } from './ui/overlay';
 import { montaPrenota } from './ui/prenota';
+import { montaSpot, apriSpot } from './ui/spot';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
 import { Robottino, type Stato } from './personaggio/robottino';
 import { passoAnimati } from './core/animati';
@@ -66,6 +67,7 @@ async function avvia() {
 
   const ui = new Overlay();
   montaPrenota();
+  montaSpot();
   const regista = new Regista(motore, terra, ascensore, ui, Number(parametri.get('lento') ?? 0));
   ui.suSalta = () => regista.salta();
   regista.suArrivo = () => {
@@ -228,7 +230,7 @@ function montaVoce(): Voce {
       const b = document.querySelector<HTMLElement>('.cta-demo');
       b?.click(); return Boolean(b);
     },
-    mostraSpot: () => false, // lo spot arriva col file di Riccardo
+    mostraSpot: () => apriSpot(document.body.dataset.stanza ?? ''),
     stato: (st) => {
       barra?.classList.toggle('attiva', st === 'ascolta' || st === 'parla' || st === 'pensa');
       const chi = ROBOT[document.body.dataset.stanza ?? ''] ?? 'Vera';

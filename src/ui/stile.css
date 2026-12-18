@@ -233,3 +233,8 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 .pannelli .loghi img.quadrato { width: 96px; padding: 0; background: none; border-radius: 22px; }
 .pannelli .loghi img.operatori { grid-column: 1 / -1; max-width: 210px; justify-self: center; }
 @media (max-width: 760px) { .pannelli .loghi img.operatori { max-width: 190px; } }
+
+/* Video dei piani (stesso vetro del calendario) */
+dialog.spot { width: min(1100px, calc(100vw - 32px)); }
+.spot-video { padding: 0 14px 14px; }
+.spot-video video { display: block; width: 100%; max-height: calc(100vh - 170px); aspect-ratio: 16 / 9; border-radius: 12px; background: #000; }
