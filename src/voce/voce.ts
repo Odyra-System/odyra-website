@@ -39,7 +39,9 @@ export class Voce {
     if (!BIGLIETTO) throw new Error('voce non configurata');
     this.azioni.stato('collego');
     try {
-      const r = await fetch(BIGLIETTO, { method: 'POST' });
+      // ?voce=<nome> nell'indirizzo della pagina: prova a orecchio delle voci di Vera
+      const prova = new URLSearchParams(location.search).get('voce');
+      const r = await fetch(prova ? `${BIGLIETTO}?voce=${encodeURIComponent(prova)}` : BIGLIETTO, { method: 'POST' });
       if (!r.ok) throw new Error(`biglietto ${r.status}`);
       const { url, token } = await r.json();
       const room = new Room({ adaptiveStream: false });
