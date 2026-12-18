@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // luminosità massima delle luci vive (emissive); sopra 1 il bagliore le fa esplodere
-export const NEON = 1.3;
+export const NEON = 1.0;
 
 const COTTI = ['pav', 'guscio', 'arredi'] as const;
 const acciaio = new THREE.MeshStandardMaterial({ name: 'acciaio', color: 0xc4cad3, metalness: 1, roughness: 0.28, envMapIntensity: 0.6 });

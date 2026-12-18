@@ -13,7 +13,7 @@ import type { Overlay } from '../ui/overlay';
 type Modulo = { costruisci: (r: THREE.WebGLRenderer) => THREE.Group | Promise<THREE.Group> };
 // i quattro piani con la luce di Blender cotta: un solo modulo, una scheda per piano
 // PRONTI: i piani già cotti; gli altri usano ancora le stanze vecchie finché non arrivano
-const PRONTI = new Set<IdPiano>(['soluzioni', 'partner']);
+const PRONTI = new Set<IdPiano>(['soluzioni', 'partner', 'tecnologia']);
 const VECCHI: Record<IdPiano, () => Promise<Modulo>> = {
   soluzioni: () => import('../mondo/piani/piano2'),
   partner: () => import('../mondo/piani/piano1'),

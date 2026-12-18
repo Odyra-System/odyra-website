@@ -43,7 +43,7 @@ export const PUNTI: Record<string, Punto> = {
   // inquadrature d'arrivo dei piani con la luce cotta (dalle camere cam_arrivo dei file Blender)
   soluzioni: { pos: [2.6, 1.7, -3.6], guarda: [-1.5, 1.25, 6.0], fov: 56 },
   partner: { pos: [1.8, 1.65, -2.6], guarda: [-6.0, 1.0, 3.6], fov: 58 },
-  tecnologia: { pos: [-3.5, 1.75, 0.5], guarda: [-1.5, 1.65, 6], fov: 58 }, // stanza vecchia finché arriva la cotta
+  tecnologia: { pos: [8.6, 1.75, -5.4], guarda: [-3.5, 1.2, 4.5], fov: 60 },
   casi: { pos: [0, 2.5, -2.2], guarda: [0, 1.7, 6.5], fov: 55 }, // stanza vecchia finché arriva la cotta
 };
 
