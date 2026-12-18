@@ -1,0 +1,51 @@
+// Stanze con la luce di Cycles "cotta": stessa scena dei render fotorealistici, nel 3D vivo.
+// Ogni stanza è una cartella public/modelli/<stanza>/ con:
+//   scena.glb (geometria compressa meshopt), pav.webp, guscio.webp, arredi.webp (luce cotta), fattori.json.
+// Pavimento, pareti e arredi sono materiali senza luce: la texture è già il colore finale.
+// In 8 bit la luce è divisa per un fattore (fattori.json); qui si rimoltiplica e ci pensa il tone mapping.
+// Restano vivi vetro, acciaio, piante e luci: hanno riflessi o trasparenze che cambiano col punto di vista.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
+const COTTI = ['pav', 'guscio', 'arredi'] as const;
+const acciaio = new THREE.MeshStandardMaterial({ name: 'acciaio', color: 0xc4cad3, metalness: 1, roughness: 0.28, envMapIntensity: 0.6 });
+
+async function caricaTexture(url: string) {
+  const t = await new THREE.TextureLoader().loadAsync(url);
+  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+export async function caricaCotto(cartella: string, nome: string): Promise<THREE.Group> {
+  const g = new THREE.Group();
+  g.name = nome;
+  const [gltf, fattori, ...mappe] = await Promise.all([
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${cartella}/scena.glb`),
+    fetch(`${cartella}/fattori.json`).then((r) => r.json() as Promise<Record<string, number>>),
+    ...COTTI.map((n) => caricaTexture(`${cartella}/${n}.webp`)),
+  ]);
+  gltf.scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const i = COTTI.findIndex((n) => m.name.startsWith('RT_' + n));
+    if (i >= 0) {
+      const f = fattori[COTTI[i]] ?? 1;
+      (m.material as THREE.Material).dispose();
+      m.material = new THREE.MeshBasicMaterial({ name: COTTI[i] + '_cotto', map: mappe[i], color: new THREE.Color(f, f, f) });
+      return;
+    }
+    const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
+    for (const mat of mats) {
+      if (mat.name === 'vetro_facciata') {
+        mat.transparent = true; mat.opacity = 0.16; mat.depthWrite = false; mat.roughness = 0.05; mat.envMapIntensity = 1.4;
+      }
+      if (/pachira|potted|calathea|anthurium/.test(mat.name)) {
+        mat.alphaTest = 0.5; mat.transparent = false; mat.side = THREE.DoubleSide; mat.envMapIntensity = 0.4;
+      }
+    }
+    if (m.name.startsWith('RT_acciaio')) m.material = acciaio;
+  });
+  g.add(gltf.scene);
+  return g;
+}

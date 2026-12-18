@@ -1,5 +1,6 @@
 // Regista: porta la telecamera da una stanza all'altra lungo percorsi curvi, con l'ascensore tra i piani.
 import * as THREE from 'three';
+import type { IdPiano } from '../mondo/piani/cotti';
 import { STANZE, PUNTI, CATENA_TERRA, catenaPiano, type IdStanza, type Vec3 } from '../config/stanze';
 import { Motore } from '../core/motore';
 import { anima, attendi, facile, Gettone, Annullato } from '../core/anima';
@@ -10,11 +11,25 @@ import { dimentica } from '../core/animati';
 import type { Overlay } from '../ui/overlay';
 
 type Modulo = { costruisci: (r: THREE.WebGLRenderer) => THREE.Group | Promise<THREE.Group> };
+// i quattro piani con la luce di Blender cotta: un solo modulo, una scheda per piano
+// PRONTI: i piani già cotti; gli altri usano ancora le stanze vecchie finché non arrivano
+const PRONTI = new Set<IdPiano>(['soluzioni']);
+const VECCHI: Record<IdPiano, () => Promise<Modulo>> = {
+  soluzioni: () => import('../mondo/piani/piano2'),
+  partner: () => import('../mondo/piani/piano1'),
+  tecnologia: () => import('../mondo/piani/piano1'),
+  casi: () => import('../mondo/piani/piano2'),
+};
+const cotto = (id: IdPiano): Promise<Modulo> =>
+  PRONTI.has(id)
+    ? import('../mondo/piani/cotti').then((m) => ({ costruisci: (r: THREE.WebGLRenderer) => m.costruisci(r, id) }))
+    : VECCHI[id]();
+
 const CARICATORI: Record<number, () => Promise<Modulo>> = {
-  1: () => import('../mondo/piani/piano2'),
-  2: () => import('../mondo/piani/piano1'),
-  3: () => import('../mondo/piani/piano1'),
-  4: () => import('../mondo/piani/piano2'),
+  1: () => cotto('soluzioni'),
+  2: () => cotto('partner'),
+  3: () => cotto('tecnologia'),
+  4: () => cotto('casi'),
 };
 
 const v = (a: Vec3) => new THREE.Vector3(a[0], a[1], a[2]);

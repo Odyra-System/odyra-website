@@ -40,11 +40,11 @@ export const PUNTI: Record<string, Punto> = {
   cabina: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, -12], fov: 62 },
   cabina_girata: { pos: [0, 1.7, -8.6], guarda: [0, 1.6, 0], fov: 62 },
   asc_uscita: { pos: [0, 1.7, -4], guarda: [0, 1.6, 4], fov: 60 },
-  // provvisori: i piani usano ancora le due stanze vecchie finché non arrivano quelle con la luce di Blender
-  soluzioni: { pos: [0, 2.5, -2.2], guarda: [0, 1.7, 6.5], fov: 55 },
-  partner: { pos: [-3.5, 1.75, 0.5], guarda: [-1.5, 1.65, 6], fov: 58 },
-  tecnologia: { pos: [-3.5, 1.75, 0.5], guarda: [-1.5, 1.65, 6], fov: 58 },
-  casi: { pos: [0, 2.5, -2.2], guarda: [0, 1.7, 6.5], fov: 55 },
+  // inquadrature d'arrivo dei piani con la luce cotta (dalle camere cam_arrivo dei file Blender)
+  soluzioni: { pos: [2.6, 1.7, -3.6], guarda: [-1.5, 1.25, 6.0], fov: 56 },
+  partner: { pos: [1.8, 1.65, -2.6], guarda: [-6.0, 1.0, 3.6], fov: 58 },
+  tecnologia: { pos: [6.0, 1.7, -3.8], guarda: [-4.5, 1.1, 5.5], fov: 58 },
+  casi: { pos: [0.4, 1.65, -3.6], guarda: [-0.4, 1.45, 9.0], fov: 56 },
 };
 
 export const CATENA_TERRA = ['esterno', 'porta_fuori', 'porta_dentro', 'reception', 'asc_fronte', 'cabina'];
