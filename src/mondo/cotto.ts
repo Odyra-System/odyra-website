@@ -50,7 +50,11 @@ export async function caricaCotto(cartella: string, nome: string, neon = NEON): 
     }
     if (m.name.startsWith('RT_luci')) {
       // neon e strisce LED: in Blender servono forti per illuminare, qui basta che si leggano (Riccardo 18/12: troppo forti)
-      for (const mat of mats) if (mat.emissive) mat.emissiveIntensity = Math.min(mat.emissiveIntensity, neon);
+      for (const mat of mats) if (mat.emissive) {
+        mat.emissiveIntensity = Math.min(mat.emissiveIntensity, neon);
+        mat.color.setScalar(0.04); // il colore lo dà solo la luce: niente bianco pieno sotto i faretti
+        mat.envMapIntensity = 0;
+      }
     }
     if (m.name.startsWith('RT_acciaio')) m.material = acciaio;
   });
