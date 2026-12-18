@@ -2,32 +2,66 @@
   "piano": "soluzioni",
   "sezioni": [
     {
-      "id": "cosa-diventa",
-      "titolo": "Il tuo gestionale, quando parla.",
-      "testo": "I tuoi clienti hanno già il tuo software. Noi gli diamo una voce: risponde, capisce e lavora dentro il gestionale, col tuo marchio.",
+      "id": "visione",
+      "titolo": "Soluzioni verticali.",
+      "testo": "L'intelligenza artificiale generica sa conversare su tutto. Quella di cui un'impresa ha bisogno conosce a fondo il suo mestiere. Odyra realizza soluzioni verticali: un unico motore vocale e, su di esso, le regole proprie di ogni settore.",
       "punti": []
     },
     {
-      "id": "agenti",
-      "titolo": "Cosa fanno gli agenti.",
+      "id": "problema",
+      "titolo": "Il problema.",
+      "testo": "Un assistente che ignora le regole del lavoro commette errori proprio dove non è ammesso sbagliare: nell'agenda, nel rapporto con il cliente, nei ricavi.",
+      "punti": []
+    },
+    {
+      "id": "soluzioni",
+      "titolo": "Le soluzioni.",
       "testo": "",
       "punti": [
-        {"chi": "Centralino AI", "cosa": "risponde al numero di sempre, anche fuori orario e quando la reception è occupata."},
-        {"chi": "Segretaria AI", "cosa": "prenota, sposta e disdice nel gestionale, con le regole di ogni sede."},
-        {"chi": "WhatsApp", "cosa": "conferme e promemoria dal numero della sede."},
-        {"chi": "Richiamata", "cosa": "chi lascia un contatto viene richiamato in pochi minuti."}
+        {
+          "chi": "Booking AI",
+          "cosa": "prenota, sposta e cancella nel gestionale, 24 ore su 24."
+        },
+        {
+          "chi": "Customer Care",
+          "cosa": "risponde su servizi, prezzi e orari, riconosce il cliente e, quando serve, passa la chiamata a una persona."
+        },
+        {
+          "chi": "WhatsApp AI",
+          "cosa": "le stesse capacità in chat, con lo staff libero di intervenire in ogni momento."
+        },
+        {
+          "chi": "Review AI",
+          "cosa": "dopo la visita chiede una recensione al cliente soddisfatto."
+        },
+        {
+          "chi": "Retention AI",
+          "cosa": "richiama i clienti che non tornano da tempo e li riporta in agenda."
+        }
       ]
     },
     {
-      "id": "fatto-davvero",
-      "titolo": "«Fatto» vuol dire fatto.",
-      "testo": "L'agente dice che una prenotazione è confermata solo quando il gestionale la conferma. Nessun appuntamento inventato, nessun doppione, l'esito sempre comunicato.",
+      "id": "integration-service",
+      "titolo": "Integration Service by Odyra",
+      "testo": "C'è un momento in cui l'intelligenza artificiale smette di parlare e inizia a lavorare. Quel momento si chiama Integration Service.\n\nÈ il ponte che nessuno era riuscito a costruire: collega la mente dell'AI al cuore del tuo gestionale. Legge l'agenda vera, scrive prenotazioni vere e dice \"fatto\" solo quando è davvero fatto. Basta una sola integrazione, pronta in 7 giorni, e il tuo software si accende di tutte le soluzioni Odyra, oggi e domani.\n\nSotto, instancabile, batte il Core: il cuore della piattaforma. Custodisce ogni sede, ogni regola e ogni euro recuperato, e regge migliaia di aziende come se fossero una sola.\n\nNon è un'integrazione. È il giorno in cui il tuo gestionale diventa intelligente.",
       "punti": []
     },
     {
-      "id": "in-arrivo",
-      "titolo": "In arrivo.",
-      "testo": "Dal 2027 nuovi prodotti, anche fisici, e il comando vocale dentro il gestionale: chi lo usa potrà chiedergli le cose a voce. Questo piano li ospiterà man mano che escono.",
+      "id": "dashboard",
+      "titolo": "Dashboard by Odyra",
+      "testo": "Ogni telefonata ha un valore. Per la prima volta puoi vederlo.\n\nLa Dashboard by Odyra trasforma ogni conversazione in un numero che conta: gli euro messi in agenda, i clienti arrivati mentre eri chiuso, le ore restituite al tuo staff. Niente stime gonfiate, solo appuntamenti confermati nel gestionale.\n\nPuoi provare l'assistente prima di accenderlo, prendere in mano una chat con un tocco e vedere in tempo reale che tutto funziona. Tutto porta il tuo marchio.\n\nNon è un pannello di controllo. È la prova, ogni giorno, che l'AI sta lavorando per te.",
+      "punti": []
+    },
+    {
+      "id": "academy",
+      "titolo": "Academy by Odyra",
+      "testo": "La tecnologia più potente del mondo non vale niente se nessuno sa usarla. Per questo ci abbiamo già pensato noi.\n\nNon dovrete perdere un solo giorno a insegnare ai vostri clienti come funziona l'intelligenza artificiale. Academy by Odyra mette a disposizione tutto quello che serve: video, spiegazioni, tutorial e strumenti, col vostro marchio e cuciti sugli add-on che ciascun cliente ha acceso. In pochissimo ogni novità diventa operativa.\n\nDal più analfabeta digitale allo smanettone più esigente, chiunque sia il vostro cliente, il risultato è lo stesso: massima soddisfazione.\n\nVoi accendete l'innovazione. Noi la rendiamo facile per tutti.",
+      "punti": []
+    },
+    {
+      "id": "add-on",
+      "titolo": "Add-on by Odyra",
+      "testo": "L'intelligenza artificiale è un fiume in piena: potente, creativa, imprevedibile. Gli Add-on by Odyra ne sono gli argini.\n\nL'AI comprende, ascolta e sceglie le parole più adatte. Ogni azione che conta, però, scorre entro un canale di codice deterministico: regole precise, verifiche rigorose, nessuno spazio per l'arbitrio. La libertà del linguaggio, unita al rigore dell'ingegneria.\n\nNe nasce un agente che opera con precisione e coerenza, per la massima soddisfazione e con errori prossimi allo 0%.",
       "punti": []
     }
   ]
