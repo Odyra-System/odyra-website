@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
+// luminosità massima delle luci vive (emissive); sopra 1 il bagliore le fa esplodere
+export const NEON = 1.3;
+
 const COTTI = ['pav', 'guscio', 'arredi'] as const;
 const acciaio = new THREE.MeshStandardMaterial({ name: 'acciaio', color: 0xc4cad3, metalness: 1, roughness: 0.28, envMapIntensity: 0.6 });
 
@@ -43,6 +46,10 @@ export async function caricaCotto(cartella: string, nome: string): Promise<THREE
       if (/pachira|potted|calathea|anthurium/.test(mat.name)) {
         mat.alphaTest = 0.5; mat.transparent = false; mat.side = THREE.DoubleSide; mat.envMapIntensity = 0.4;
       }
+    }
+    if (m.name.startsWith('RT_luci')) {
+      // neon e strisce LED: in Blender servono forti per illuminare, qui basta che si leggano (Riccardo 18/12: troppo forti)
+      for (const mat of mats) if (mat.emissive) mat.emissiveIntensity = Math.min(mat.emissiveIntensity, NEON);
     }
     if (m.name.startsWith('RT_acciaio')) m.material = acciaio;
   });
