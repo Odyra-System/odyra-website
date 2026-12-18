@@ -8,7 +8,7 @@ const arrivato = (p: Page, id: string) =>
   }, id, { timeout: 60_000 });
 
 test('ogni stanza ha il suo testo nell\'HTML, senza JavaScript', async ({ request }) => {
-  for (const [url, testo] of [['/', 'Ogni chiamata, di ogni sede'], ['/reception/', 'La voce è la nuova interfaccia.'], ['/soluzioni/', 'Soluzioni verticali.'], ['/partner/', 'Il vostro marchio. Il nostro motore.'], ['/tecnologia/', 'Come nasce una prenotazione'], ['/casi/', 'Agenti in produzione']]) {
+  for (const [url, testo] of [['/', 'Ogni chiamata, di ogni sede'], ['/reception/', 'La voce è la nuova interfaccia.'], ['/soluzioni/', 'Soluzioni verticali.'], ['/partner/', 'Il vostro marchio. Il nostro motore.'], ['/tecnologia/', 'La nuova frontiera.'], ['/casi/', 'Agenti in produzione']]) {
     const html = await (await request.get(url)).text();
     expect(html).toMatch(/<h1[ >]/);
     expect(html).toContain(testo);

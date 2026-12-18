@@ -2,36 +2,34 @@
   "piano": "tecnologia",
   "sezioni": [
     {
-      "id": "prenotazione",
-      "titolo": "Come nasce una prenotazione.",
-      "testo": "",
-      "punti": [
-        {"chi": "1", "cosa": "il cliente chiama o scrive, a qualsiasi ora."},
-        {"chi": "2", "cosa": "l'agente lo riconosce e legge gli orari davvero liberi nel gestionale."},
-        {"chi": "3", "cosa": "prenota con le regole del centro e conferma solo quando il gestionale risponde."}
-      ]
-    },
-    {
-      "id": "motore",
-      "titolo": "Un solo motore, configurato per ogni sede.",
-      "testo": "Un nucleo comune e un connettore per ogni gestionale, con test che verificano ogni scrittura. Le differenze tra sedi stanno nella configurazione, non nel codice.",
+      "id": "frontiera",
+      "titolo": "La nuova frontiera.",
+      "testo": "Per decenni abbiamo imparato il linguaggio delle macchine. Ora sono le macchine a imparare il nostro.\n\nOdyra porta nelle aziende la conversazione in tempo reale tra uomo e software: una voce che ascolta, comprende e agisce nell'istante stesso in cui le si parla.",
       "punti": []
     },
     {
-      "id": "regole",
-      "titolo": "Le regole importanti stanno nel codice.",
-      "testo": "Quello che non si può sbagliare non è affidato a un prompt: è scritto nel codice. Il modello capisce e sceglie, il codice decide cosa è permesso.",
+      "id": "ascolta",
+      "titolo": "Ascolta come una persona.",
+      "testo": "Il riconoscimento vocale è istruito sulle parole di ciascuna azienda: i suoi servizi, i suoi nomi, il suo lessico. Riconosce il momento in cui l'interlocutore ha finito di parlare e accetta di essere interrotto con la naturalezza di un dialogo umano.",
       "punti": []
     },
     {
-      "id": "conformita",
-      "titolo": "Europa e trasparenza.",
-      "testo": "",
-      "punti": [
-        {"chi": "AI dichiarata", "cosa": "l'agente dice sempre di essere un'intelligenza artificiale (AI Act, art. 50)."},
-        {"chi": "Dati in Europa", "cosa": "server e dati in UE, trattati secondo il GDPR."},
-        {"chi": "Integrazione", "cosa": "al massimo 7 giorni lavorativi per collegare un gestionale nuovo."}
-      ]
+      "id": "ragiona",
+      "titolo": "Ragiona come un esperto.",
+      "testo": "Al centro operano modelli linguistici di ultima generazione. Prima di ogni azione che conta, un secondo modello, ancora più potente, ne verifica la correttezza in pochi istanti.\n\nDue intelligenze al lavoro, perché nessun errore raggiunga il cliente.",
+      "punti": []
+    },
+    {
+      "id": "parla",
+      "titolo": "Parla come un professionista.",
+      "testo": "Voci neurali di nuova generazione, scelte per ogni azienda, e una dichiarazione trasparente: ogni conversazione si presenta come intelligenza artificiale, nel pieno rispetto dell'AI Act europeo.",
+      "punti": []
+    },
+    {
+      "id": "infrastruttura",
+      "titolo": "Un'infrastruttura all'altezza.",
+      "testo": "La piattaforma vive in un cloud europeo, a Francoforte. Ogni nuova versione supera numerosi scenari di conversazione simulati prima di andare online, e ogni chiamata è monitorata in tempo reale.",
+      "punti": []
     }
   ]
 }
