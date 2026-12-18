@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // luminosità massima delle luci vive (emissive); sopra 1 il bagliore le fa esplodere
-export const NEON = 1.0;
+export const NEON = 0.6;
 
 const COTTI = ['pav', 'guscio', 'arredi'] as const;
 const acciaio = new THREE.MeshStandardMaterial({ name: 'acciaio', color: 0xc4cad3, metalness: 1, roughness: 0.28, envMapIntensity: 0.6 });
@@ -20,7 +20,7 @@ async function caricaTexture(url: string) {
   return t;
 }
 
-export async function caricaCotto(cartella: string, nome: string): Promise<THREE.Group> {
+export async function caricaCotto(cartella: string, nome: string, neon = NEON): Promise<THREE.Group> {
   const g = new THREE.Group();
   g.name = nome;
   // fattori.json dice anche quali atlanti esistono (l'esterno, per esempio, non ha pareti)
@@ -44,13 +44,13 @@ export async function caricaCotto(cartella: string, nome: string): Promise<THREE
       if (mat.name === 'vetro_facciata') {
         mat.transparent = true; mat.opacity = 0.16; mat.depthWrite = false; mat.roughness = 0.05; mat.envMapIntensity = 1.4;
       }
-      if (/pachira|potted|calathea|anthurium/.test(mat.name)) {
+      if (/pachira|potted|calathea|anthurium|tree|shrub|leaves|leaf|bark|jacaranda/.test(mat.name)) {
         mat.alphaTest = 0.5; mat.transparent = false; mat.side = THREE.DoubleSide; mat.envMapIntensity = 0.4;
       }
     }
     if (m.name.startsWith('RT_luci')) {
       // neon e strisce LED: in Blender servono forti per illuminare, qui basta che si leggano (Riccardo 18/12: troppo forti)
-      for (const mat of mats) if (mat.emissive) mat.emissiveIntensity = Math.min(mat.emissiveIntensity, NEON);
+      for (const mat of mats) if (mat.emissive) mat.emissiveIntensity = Math.min(mat.emissiveIntensity, neon);
     }
     if (m.name.startsWith('RT_acciaio')) m.material = acciaio;
   });

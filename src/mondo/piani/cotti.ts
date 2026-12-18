@@ -15,6 +15,7 @@ interface Scheda {
   lucido: number;                  // forza del riflesso sul pavimento
   zone?: Zona[];                   // dove il pavimento non riflette (tappeti)
   quadri?: Quadro[];               // pannelli disegnati nel codice sopra le tele del modello
+  neon?: number;                   // tetto delle luci vive se il piano ne ha tante (Tecnologia)
 }
 
 
@@ -33,14 +34,14 @@ const QUADRI_CASI: Quadro[] = [
 const SCHEDE: Record<IdPiano, Scheda> = {
   soluzioni: { robot: [1.9, 1.45, 1.9], opzioni: { cuffie: false, orbita: true }, luce: 0xfff0e0, lucido: 0.3, zone: [{ x: -4.5, z: 7.6, r: 2.6 }] },
   partner: { robot: [-0.8, 1.5, 1.4], opzioni: { cuffie: false }, luce: 0xffd9b0, lucido: 0.35, zone: [{ x: 5.8, z: 6.3, r: 3.0 }] },
-  tecnologia: { robot: [0.2, 1.5, 1.8], opzioni: { cuffie: false, aureola: true }, luce: 0xe6f0ff, lucido: 0.25 },
+  tecnologia: { robot: [0.2, 1.5, 1.8], opzioni: { cuffie: false, aureola: true }, luce: 0xe6f0ff, lucido: 0.25, neon: 0.4 },
   casi: { robot: [1.4, 1.5, 2.0], opzioni: { cuffie: false }, luce: 0xffe8d0, lucido: 0.4, quadri: QUADRI_CASI },
 };
 
 export async function costruisci(renderer: THREE.WebGLRenderer, id: IdPiano): Promise<THREE.Group> {
   const s = SCHEDE[id];
   const [g, robot] = await Promise.all([
-    caricaCotto(`/modelli/${id}`, 'piano-' + id),
+    caricaCotto(`/modelli/${id}`, 'piano-' + id, s.neon),
     Robottino.crea(renderer, 0.5, s.opzioni),
   ]);
   robot.gruppo.position.set(...s.robot);
