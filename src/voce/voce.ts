@@ -24,7 +24,8 @@ const eAgente = (p: RemoteParticipant) => p.isAgent;
 export class Voce {
   private room: Room | null = null;
   private collegando: Promise<void> | null = null;
-  private pianoAttuale = 'reception';
+  // piano da cui parte la visita (pagina aperta direttamente su un piano): l'agente prende subito quel robot
+  private pianoAttuale = location.pathname.split('/').filter(Boolean)[0] || 'reception';
 
   constructor(private azioni: Azioni) {}
 
@@ -44,8 +45,12 @@ export class Voce {
     this.azioni.stato('collego');
     try {
       // ?voce=<nome> nell'indirizzo della pagina: prova a orecchio delle voci di Vera
+      const q = new URLSearchParams();
       const prova = new URLSearchParams(location.search).get('voce');
-      const r = await fetch(prova ? `${BIGLIETTO}?voce=${encodeURIComponent(prova)}` : BIGLIETTO, { method: 'POST' });
+      if (prova) q.set('voce', prova);
+      if (this.pianoAttuale !== 'reception') q.set('piano', this.pianoAttuale); // parte già col robot del piano
+      if (!conMicrofono) q.set('saluto', '0'); // parte da una domanda scritta: niente saluto, risponde e basta
+      const r = await fetch(q.size ? `${BIGLIETTO}?${q}` : BIGLIETTO, { method: 'POST' });
       if (!r.ok) throw new Error(`biglietto ${r.status}`);
       const { url, token } = await r.json();
       const room = new Room({ adaptiveStream: false });
