@@ -7,7 +7,7 @@ import { Ascensore } from './mondo/ascensore';
 import { Regista } from './camera/regista';
 import { Router } from './nav/router';
 import { montaPannelli, mostraSezione } from './ui/pannelli';
-import { montaFumetto, dici, presenta } from './ui/fumetto';
+import { montaFumetto, dici, presenta, nome } from './ui/fumetto';
 import { Voce as LivelloVoce } from './personaggio/voce';
 import { Voce } from './voce/voce';
 import { Overlay } from './ui/overlay';
@@ -74,7 +74,10 @@ async function avvia() {
   regista.suArrivo = (id) => {
     arrivo0?.(id);
     montaPannelli(); // ogni piano ha i suoi pannelli a sezioni (l'esterno no: non fa niente)
-    if (id !== 'esterno' && !voce.microfono && !voce.attiva) presenta(ROBOT[id] ?? 'Vera');
+    if (id !== 'esterno') {
+      if (voce.attiva) nome(ROBOT[id] ?? 'Vera'); // la voce è collegata: cambia chi parla, il testo arriva dalla voce
+      else presenta(ROBOT[id] ?? 'Vera');
+    }
     if (id !== 'esterno') void voce.piano(id);
   };
 
