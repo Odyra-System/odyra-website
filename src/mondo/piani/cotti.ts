@@ -24,7 +24,6 @@ const SX = Math.PI / 2, DX = -Math.PI / 2;
 const QUADRI_CASI: Quadro[] = [
   { pos: [-2.965, 1.9, 0.8], rotY: SX, w: 2.3, h: 1.7, occhiello: 'Caso · software house', titolo: 'BOSS: GoAgent dentro GoWeb', testo: "L'agente AI di BOSS risponde e prenota nell'agenda dei saloni.", cifra: '1.500+', nota: 'saloni a cui è offerto' },
   { pos: [2.965, 1.9, 0.8], rotY: DX, w: 2.3, h: 1.7, occhiello: 'Caso · su misura', titolo: 'Gruppo Colzani', testo: 'Ogni lead contattato in pochi secondi su WhatsApp e al telefono, qualificato e messo in calendario.' },
-  { pos: [-2.965, 1.9, 5.0], rotY: SX, w: 2.3, h: 1.7, occhiello: 'Caso · prodotto Odyra', titolo: 'HAKO', testo: 'Ogni pacco in portineria registrato, ogni condomino avvisato subito.' },
   { pos: [2.965, 1.9, 5.0], rotY: DX, w: 2.3, h: 1.7, occhiello: 'Il prossimo', titolo: 'Il vostro gestionale', testo: 'Un adapter e una configurazione, non un progetto da rifare.' },
   { pos: [-9.93, 2.0, 6.5], rotY: SX, w: 2.6, h: 1.8, occhiello: 'In produzione', titolo: '10.000+ chiamate', testo: 'gestite dagli agenti Odyra.' },
   { pos: [-9.93, 2.0, 2.0], rotY: SX, w: 2.6, h: 1.8, occhiello: 'In produzione', titolo: '7.000+ conversazioni', testo: 'su WhatsApp, con conferme e promemoria.' },
