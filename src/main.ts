@@ -6,6 +6,9 @@ import { costruisciTerra } from './mondo/provvisorio/terra';
 import { Ascensore } from './mondo/ascensore';
 import { Regista } from './camera/regista';
 import { Router } from './nav/router';
+import { montaPannelli, mostraSezione } from './ui/pannelli';
+import { montaFumetto, dici } from './ui/fumetto';
+import { Voce } from './voce/voce';
 import { Overlay } from './ui/overlay';
 import { montaPrenota } from './ui/prenota';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
@@ -63,6 +66,15 @@ async function avvia() {
     if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
   };
   new Router(regista);
+  montaPannelli();
+  montaFumetto();
+  const voce = montaVoce();
+  const arrivo0 = regista.suArrivo;
+  regista.suArrivo = (id) => {
+    arrivo0?.(id);
+    if (id === 'reception') montaPannelli();
+    if (id !== 'esterno') void voce.piano(id);
+  };
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
   Robottino.sguardo = motore.camera.position;
@@ -171,3 +183,38 @@ avvia().catch((e) => {
   console.error(e);
   document.documentElement.classList.remove('con-3d'); // qualunque errore: si torna alla pagina normale
 });
+
+// Tasto «Parla con me» e campo «Scrivi una domanda»: la voce si collega solo su richiesta del visitatore.
+function montaVoce(): Voce {
+  const barra = document.querySelector<HTMLElement>('.parla');
+  const testo = barra?.querySelector<HTMLElement>('.parla-testo');
+  const tasto = barra?.querySelector<HTMLButtonElement>('.parla-tasto');
+  const campo = barra?.querySelector<HTMLInputElement>('input');
+  tasto?.insertAdjacentHTML('afterbegin', '<span class="onda" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></span>');
+  const voce = new Voce({
+    vaiAlPiano: (p) => {
+      const a = document.querySelector<HTMLAnchorElement>(`.destinazioni a[data-stanza="${p}"]`);
+      a?.click(); return Boolean(a);
+    },
+    mostraSezione,
+    apriCalendario: () => document.querySelector<HTMLElement>('.cta-demo')?.click(),
+    mostraSpot: () => false, // lo spot arriva col file di Riccardo
+    stato: (st) => {
+      barra?.classList.toggle('attiva', st === 'ascolta' || st === 'parla');
+      const t = { spenta: 'Parla con me', collego: 'Mi collego…', ascolta: 'Vera ti ascolta', parla: 'Vera parla', errore: 'Riprova' }[st];
+      if (testo) testo.textContent = t;
+      if (st === 'errore') dici('Non riesco a collegarmi adesso. Puoi scorrere i pannelli o prenotare una call.', false);
+    },
+  });
+  tasto?.addEventListener('click', () => {
+    if (!voce.disponibile) { dici('La voce arriva a brevissimo. Intanto scorri i pannelli con le frecce.', false); return; }
+    if (voce.attiva) void voce.ferma(); else void voce.avvia().catch(() => {});
+  });
+  campo?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !campo.value.trim()) return;
+    if (!voce.disponibile) { dici('Presto potrai scrivermi qui. Intanto scorri i pannelli con le frecce.', false); return; }
+    const q = campo.value.trim(); campo.value = '';
+    void voce.scrivi(q).catch(() => {});
+  });
+  return voce;
+}

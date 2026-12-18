@@ -8,7 +8,7 @@ const arrivato = (p: Page, id: string) =>
   }, id, { timeout: 60_000 });
 
 test('ogni stanza ha il suo testo nell\'HTML, senza JavaScript', async ({ request }) => {
-  for (const [url, testo] of [['/', 'Ogni chiamata, di ogni sede'], ['/reception/', 'Cosa vuoi fare?'], ['/soluzioni/', 'L\'agenda si riempie'], ['/partner/', 'Voi mettete il marchio'], ['/tecnologia/', 'Come nasce una prenotazione'], ['/casi/', 'Agenti in produzione']]) {
+  for (const [url, testo] of [['/', 'Ogni chiamata, di ogni sede'], ['/reception/', 'La voce è la nuova interfaccia.'], ['/soluzioni/', 'L\'agenda si riempie'], ['/partner/', 'Voi mettete il marchio'], ['/tecnologia/', 'Come nasce una prenotazione'], ['/casi/', 'Agenti in produzione']]) {
     const html = await (await request.get(url)).text();
     expect(html).toMatch(/<h1[ >]/);
     expect(html).toContain(testo);
@@ -98,4 +98,28 @@ test('si resta nella sede: nessun link al sito vecchio, Prenota apre il pannello
   await page.locator('main [data-prenota]').click();
   await expect(page.locator('dialog.prenota')).toBeVisible();
   expect(new URL(page.url()).pathname).toBe('/casi/');
+});
+
+test('reception: pannelli a sezioni e fumetto di Vera', async ({ page }) => {
+  await page.goto('/reception/');
+  await pronto(page);
+  await arrivato(page, 'reception');
+  const pannelli = page.locator('main[data-pannelli]');
+  await expect(pannelli.locator('.pannelli-num')).toHaveText('01');
+  await expect(pannelli.locator('.pannelli-tratti i')).toHaveCount(5);
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('La voce è la nuova interfaccia.');
+  await pannelli.getByRole('button', { name: 'Sezione successiva' }).click();
+  await expect(pannelli.locator('.pannelli-num')).toHaveText('02');
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Odyra System. Il Voice Operating Layer.');
+  await pannelli.getByRole('button', { name: 'Sezione precedente' }).click();
+  await expect(pannelli.locator('.pannelli-num')).toHaveText('01');
+  const fumetto = page.locator('.fumetto');
+  await expect(fumetto).toContainText('Sono Vera');
+  await fumetto.getByRole('button', { name: 'Portami ai piani' }).click();
+  await expect(pannelli.locator('.pannelli-num')).toHaveText('05');
+  await expect(fumetto.getByRole('button', { name: 'Portami ai piani' })).toBeHidden();
+  await page.screenshot({ path: 'shots/reception-pannelli.png' });
+  await pannelli.getByRole('link', { name: /Tecnologia/ }).click();
+  await arrivato(page, 'tecnologia');
+  expect(await page.locator('body a[href^="http"]').count()).toBe(0);
 });

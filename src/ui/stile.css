@@ -154,3 +154,48 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 .prenota-chiudi:hover, .prenota-chiudi:focus-visible { border-color: #5ccbf0; }
 .prenota-cal { flex: 1; min-height: 0; padding: 0 14px 14px; }
 .prenota-cal iframe { width: 100%; height: min(640px, calc(100vh - 210px)); border: 0; border-radius: 12px; background: #fff; }
+
+/* Pannelli a sezioni (reception) */
+.con-3d .pannelli { left: clamp(16px, 3vw, 40px); top: 118px; width: min(430px, calc(100vw - 32px)); padding: 26px 28px 20px; border-radius: 22px;
+  background: rgba(9, 24, 48, .66); border: 1px solid var(--bordo); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.pannelli > h1.occhiello { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pannelli-testa { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+.pannelli-num { font: 800 46px/1 var(--font); letter-spacing: -.04em; background: linear-gradient(180deg, #A8E6F9, #5CCBF0 60%, #2c7fb0);
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px #5ccbf055); }
+.pannelli-cap { flex: 1; }
+.pannelli-tratti { display: flex; gap: 6px; }
+.pannelli-tratti i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff22; transition: background .3s; }
+.pannelli-tratti i.on { background: linear-gradient(90deg, var(--cyan), var(--cyan-hi)); box-shadow: 0 0 10px var(--cyan); }
+.pannelli-nome { display: block; margin-top: 9px; color: var(--cyan); font: 700 11.5px/1.2 var(--font); letter-spacing: .24em; }
+.pannelli-nome em { font-style: normal; color: #7f95b3; letter-spacing: .08em; font-weight: 600; }
+.pannelli .sezione h2 { font-size: 30px; line-height: 1.1; margin: 12px 0; letter-spacing: -.01em; }
+.pannelli .sezione p { color: var(--on-ink-soft); font-size: 15.5px; margin: 0 0 14px; }
+.pannelli .punti { margin: 0; }
+.pannelli .punti div { display: flex; gap: 12px; margin: 10px 0; font-size: 14.5px; }
+.pannelli .punti dt { color: var(--cyan-hi); font-weight: 700; min-width: 96px; }
+.pannelli .punti dd { margin: 0; }
+.pannelli-frecce { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.pannelli-frecce button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bordo); background: #ffffff10; color: var(--on-ink); font-size: 18px; cursor: pointer; }
+.pannelli-frecce button:disabled { opacity: .3; cursor: default; }
+.pannelli-frecce button:not(:disabled):hover { background: var(--cyan); color: var(--ink); }
+.in-viaggio .pannelli { translate: -20px 0; }
+
+/* Fumetto di Vera */
+.fumetto { display: none; }
+.con-3d body[data-stanza="reception"] .fumetto { display: block; position: fixed; z-index: 11; left: 60%; top: 25%; width: min(300px, 40vw);
+  padding: 18px 20px; border-radius: 20px 20px 20px 4px; background: #fff; color: var(--ink); box-shadow: 0 10px 40px #0008; font-size: 15.5px; line-height: 1.45; }
+.in-viaggio .fumetto { opacity: 0; pointer-events: none; }
+.fumetto-nome { margin: 0 0 8px; font: 800 12px/1 var(--font); letter-spacing: .2em; color: #0C7FB0; }
+.fumetto-testo { margin: 0; }
+.fumetto-scelte { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fumetto-scelte button { font: 700 13.5px/1 var(--font); padding: 9px 14px; border-radius: 99px; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+.fumetto-scelte button + button { background: #E3F5FC; color: var(--ink); }
+.parla.attiva button { background: var(--cyan); }
+.parla .onda { display: none; gap: 3px; align-items: center; }
+.parla.attiva .onda { display: inline-flex; }
+.parla .onda u { width: 3px; height: 8px; border-radius: 2px; background: var(--ink); transition: height .08s; }
+@media (max-width: 760px) { .con-3d body[data-stanza="reception"] .fumetto { left: auto; right: 12px; top: auto; bottom: 110px; width: min(280px, 70vw); } }
+.fumetto-scelte[hidden] { display: none; }
+.pannelli .punti dt { min-width: 118px; }
+.pannelli .punti dt a { color: var(--cyan-hi); text-decoration: none; }
+.pannelli .punti dt a:hover { text-decoration: underline; }

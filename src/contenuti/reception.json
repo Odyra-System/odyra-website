@@ -1,0 +1,49 @@
+{
+  "piano": "reception",
+  "sezioni": [
+    {
+      "id": "voce",
+      "titolo": "La voce è la nuova interfaccia.",
+      "testo": "Le persone smettono di cliccare e iniziano a parlare con il software. I grandi ci stanno già andando:",
+      "punti": [
+        {"chi": "OpenAI", "cosa": "ha lanciato un computer che si usa solo a voce, senza mouse né tastiera."},
+        {"chi": "ElevenLabs", "cosa": "il CEO: la voce diventerà il modo di comandare la tecnologia."},
+        {"chi": "Gartner", "cosa": "entro il 2028, il 30% delle Fortune 500 avrà un solo canale di assistenza, gestito dall'AI."}
+      ]
+    },
+    {
+      "id": "chi-siamo",
+      "titolo": "Odyra System. Il Voice Operating Layer.",
+      "testo": "Siamo un gruppo tecnologico di Milano, attivo in Italia e Spagna. Diamo una voce ai prodotti di chi ha già una base clienti solida: col suo marchio, dentro i suoi sistemi, senza spendere. Partner solidi e consolidati in tutto il territorio nazionale.",
+      "punti": []
+    },
+    {
+      "id": "come-lavoriamo",
+      "titolo": "Come lavoriamo.",
+      "testo": "",
+      "punti": [
+        {"chi": "NDA", "cosa": "quello che ci mostri resta riservato, dal primo incontro."},
+        {"chi": "SLA professionali", "cosa": "tempi di risposta e disponibilità garantiti per contratto."},
+        {"chi": "White label", "cosa": "il tuo marchio davanti, noi dietro."},
+        {"chi": "Dati in Europa", "cosa": "server e dati in UE, conformi a GDPR e AI Act."}
+      ]
+    },
+    {
+      "id": "tecnologia-proprietaria",
+      "titolo": "Tecnologia proprietaria.",
+      "testo": "La piattaforma è nostra, dall'inizio alla fine. Collegarla al tuo gestionale richiede al massimo 7 giorni lavorativi.",
+      "punti": []
+    },
+    {
+      "id": "piani",
+      "titolo": "I piani della sede.",
+      "testo": "Sali e scopri come lavoriamo, piano per piano.",
+      "punti": [
+        {"chi": "Soluzioni", "cosa": "cosa diventa il tuo gestionale quando parla."},
+        {"chi": "Partner", "cosa": "come lavoriamo insieme."},
+        {"chi": "Tecnologia", "cosa": "come funziona dentro."},
+        {"chi": "Casi e risultati", "cosa": "cosa è già successo."}
+      ]
+    }
+  ]
+}

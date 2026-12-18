@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reception | Odyra</title>
-<meta name="description" content="Benvenuti in Odyra System: scegliete da dove partire. Soluzioni per gruppi multi-sede, programma partner per software house, tecnologia e casi reali.">
+<meta name="description" content="Benvenuto nell'ufficio virtuale di Odyra System, il Voice Operating Layer: la voce è la nuova interfaccia. Vera ti guida tra i piani.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/src/ui/stile.css">
 </head>
@@ -13,18 +13,34 @@
 <header class="testata"><a class="marchio" href="/"><img src="/logo-simbolo.svg" alt="" width="34" height="34"><span class="marchio-nome">Odyra</span></a>
 <nav aria-label="Stanze"><ul class="destinazioni"><li><a href="/" data-stanza="esterno">Esterno</a></li><li><a href="/reception/" data-stanza="reception">Reception</a></li><li><a href="/soluzioni/" data-stanza="soluzioni">Soluzioni</a></li><li><a href="/partner/" data-stanza="partner">Partner</a></li><li><a href="/tecnologia/" data-stanza="tecnologia">Tecnologia</a></li><li><a href="/casi/" data-stanza="casi">Casi</a></li></ul></nav>
 <a class="cta-demo" href="#prenota" data-prenota>Prenota una call</a></header>
-<main id="contenuto" class="scheda scheda-menu">
+<main id="contenuto" class="scheda pannelli" data-pannelli="reception">
 <h1 class="occhiello">Reception</h1>
-<p class="titolo">Cosa vuoi fare?</p>
-<ul class="scelte">
-<li><a href="/soluzioni/"><span class="ico ico-tel" aria-hidden="true"></span>Scoprire le soluzioni<span class="freccia" aria-hidden="true">→</span></a></li>
-<li><a href="/partner/"><span class="ico ico-chat" aria-hidden="true"></span>Diventare partner<span class="freccia" aria-hidden="true">→</span></a></li>
-<li><a href="/casi/"><span class="ico ico-cal" aria-hidden="true"></span>Vedere i casi reali<span class="freccia" aria-hidden="true">→</span></a></li>
-</ul>
+<section class="sezione" data-sezione="voce" aria-label="La voce è la nuova interfaccia.">
+<h2>La voce è la nuova interfaccia.</h2>
+<p>Le persone smettono di cliccare e iniziano a parlare con il software. I grandi ci stanno già andando:</p>
+<dl class="punti"><div><dt>OpenAI</dt><dd>ha lanciato un computer che si usa solo a voce, senza mouse né tastiera.</dd></div><div><dt>ElevenLabs</dt><dd>il CEO: la voce diventerà il modo di comandare la tecnologia.</dd></div><div><dt>Gartner</dt><dd>entro il 2028, il 30% delle Fortune 500 avrà un solo canale di assistenza, gestito dall&#x27;AI.</dd></div></dl>
+</section>
+<section class="sezione" data-sezione="chi-siamo" aria-label="Odyra System. Il Voice Operating Layer.">
+<h2>Odyra System. Il Voice Operating Layer.</h2>
+<p>Siamo un gruppo tecnologico di Milano, attivo in Italia e Spagna. Diamo una voce ai prodotti di chi ha già una base clienti solida: col suo marchio, dentro i suoi sistemi, senza spendere. Partner solidi e consolidati in tutto il territorio nazionale.</p>
+</section>
+<section class="sezione" data-sezione="come-lavoriamo" aria-label="Come lavoriamo.">
+<h2>Come lavoriamo.</h2>
+<dl class="punti"><div><dt>NDA</dt><dd>quello che ci mostri resta riservato, dal primo incontro.</dd></div><div><dt>SLA professionali</dt><dd>tempi di risposta e disponibilità garantiti per contratto.</dd></div><div><dt>White label</dt><dd>il tuo marchio davanti, noi dietro.</dd></div><div><dt>Dati in Europa</dt><dd>server e dati in UE, conformi a GDPR e AI Act.</dd></div></dl>
+</section>
+<section class="sezione" data-sezione="tecnologia-proprietaria" aria-label="Tecnologia proprietaria.">
+<h2>Tecnologia proprietaria.</h2>
+<p>La piattaforma è nostra, dall&#x27;inizio alla fine. Collegarla al tuo gestionale richiede al massimo 7 giorni lavorativi.</p>
+</section>
+<section class="sezione" data-sezione="piani" aria-label="I piani della sede.">
+<h2>I piani della sede.</h2>
+<p>Sali e scopri come lavoriamo, piano per piano.</p>
+<dl class="punti"><div><dt><a href="/soluzioni/">Soluzioni →</a></dt><dd>cosa diventa il tuo gestionale quando parla.</dd></div><div><dt><a href="/partner/">Partner →</a></dt><dd>come lavoriamo insieme.</dd></div><div><dt><a href="/tecnologia/">Tecnologia →</a></dt><dd>come funziona dentro.</dd></div><div><dt><a href="/casi/">Casi e risultati →</a></dt><dd>cosa è già successo.</dd></div></dl>
+</section>
 </main>
 <div class="parla" aria-label="Assistente">
-<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" disabled aria-label="Scrivi una domanda (presto)">
-<button type="button" disabled title="Arriva con la voce"><span class="mic" aria-hidden="true"></span>Parla con me</button></div>
+<span class="parla-ico" aria-hidden="true"></span><input type="text" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda a Vera">
+<button type="button" class="parla-tasto"><span class="mic" aria-hidden="true"></span><span class="parla-testo">Parla con me</span></button></div>
 <div id="scena" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
