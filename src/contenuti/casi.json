@@ -12,10 +12,22 @@
       "titolo": "I numeri.",
       "testo": "",
       "punti": [
-        {"chi": "10.000+", "cosa": "chiamate gestite."},
-        {"chi": "7.000+", "cosa": "conversazioni WhatsApp."},
-        {"chi": "84.000 €", "cosa": "di servizi messi in agenda, a prezzo di listino."},
-        {"chi": "40%", "cosa": "delle richieste arrivate a centro chiuso."}
+        {
+          "chi": "10.000+",
+          "cosa": "chiamate gestite."
+        },
+        {
+          "chi": "7.000+",
+          "cosa": "conversazioni WhatsApp."
+        },
+        {
+          "chi": "84.000 €",
+          "cosa": "di servizi messi in agenda, a prezzo di listino."
+        },
+        {
+          "chi": "40%",
+          "cosa": "delle richieste arrivate ad attività chiusa."
+        }
       ]
     },
     {
