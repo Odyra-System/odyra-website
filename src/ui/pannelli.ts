@@ -14,9 +14,10 @@ function sezioni(): HTMLElement[] {
 function disegna() {
   const m = main(); if (!m) return;
   const s = sezioni(); if (!s.length) return;
+  const testa = m.querySelector<HTMLElement>('.pannelli-testa');
+  if (!testa) return; // pannelli non ancora montati
   indice = Math.max(0, Math.min(indice, s.length - 1));
   s.forEach((el, i) => { el.hidden = i !== indice; });
-  const testa = m.querySelector<HTMLElement>('.pannelli-testa')!;
   const nome = (el?: HTMLElement) => el?.querySelector('h2')?.textContent?.replace(/\.$/, '') ?? '';
   testa.querySelector('.pannelli-num')!.textContent = String(indice + 1).padStart(2, '0');
   testa.querySelector('.pannelli-tratti')!.innerHTML = s.map((_, i) => `<i class="${i === indice ? 'on' : ''}"></i>`).join('');

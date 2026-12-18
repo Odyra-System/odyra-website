@@ -1,17 +1,21 @@
 // La voce dei robot: si collega a LiveKit SOLO dopo il clic su «Parla con me» (o una domanda scritta).
 // Il biglietto (token di 10 minuti) arriva dal servizio su Railway; l'agente muove la pagina con 4 comandi RPC.
-import { Room, RoomEvent, Track, type RpcInvocationData, RpcError, type RemoteTrack } from 'livekit-client';
+import { Room, RoomEvent, Track, type RpcInvocationData, RpcError, type RemoteTrack, type RemoteParticipant } from 'livekit-client';
 
 export type Azioni = {
   vaiAlPiano: (piano: string) => boolean;
   mostraSezione: (sezione: string) => boolean;
-  apriCalendario: () => void;
+  apriCalendario: () => boolean;
   mostraSpot: () => boolean;
   stato: (s: 'spenta' | 'collego' | 'ascolta' | 'parla' | 'errore') => void;
 };
 
 const BIGLIETTO = import.meta.env.VITE_BIGLIETTO_URL as string | undefined;
 const AGENTE = 'odyra-sito';
+const NON_DISPONIBILE = 2001; // 1400-1599 sono riservati da LiveKit
+const ATTESA_AGENTE_MS = 10_000;
+
+const eAgente = (p: RemoteParticipant) => p.isAgent;
 
 export class Voce {
   private room: Room | null = null;
@@ -22,6 +26,7 @@ export class Voce {
 
   get disponibile() { return Boolean(BIGLIETTO); }
   get attiva() { return this.room !== null; }
+  get microfono() { return Boolean(this.room?.localParticipant.isMicrophoneEnabled); }
 
   /** Collega la voce. conMicrofono=false per chi scrive soltanto. */
   async avvia(conMicrofono = true): Promise<void> {
@@ -47,12 +52,14 @@ export class Voce {
         if (s === 'speaking') this.azioni.stato('parla');
         else if (s === 'listening' || s === 'thinking') this.azioni.stato('ascolta');
       });
-      room.on(RoomEvent.Disconnected, () => { this.room = null; this.azioni.stato('spenta'); });
+      room.on(RoomEvent.Disconnected, () => { if (this.room === room) this.room = null; this.azioni.stato('spenta'); });
+      // l'agente se ne va (fine visita, errore): si chiude anche qui, il tasto torna «Parla con me»
+      room.on(RoomEvent.ParticipantDisconnected, (p) => { if (eAgente(p)) void this.ferma(); });
       await room.connect(url, token);
       this.room = room;
       if (conMicrofono) await room.localParticipant.setMicrophoneEnabled(true);
       this.azioni.stato('ascolta');
-      if (this.pianoAttuale !== 'reception') void this.piano(this.pianoAttuale);
+      if (this.pianoAttuale !== 'reception') void this.piano(this.pianoAttuale); // aspetta l'agente da sé
     } catch (e) {
       this.azioni.stato('errore');
       throw e;
@@ -62,8 +69,9 @@ export class Voce {
   private registra(room: Room) {
     const rpc = (nome: string, fn: (d: Record<string, string>) => boolean | void) =>
       room.registerRpcMethod(nome, async (data: RpcInvocationData) => {
-        const d = JSON.parse(data.payload || '{}');
-        if (fn(d) === false) throw new RpcError(1404, 'non disponibile qui');
+        let d: Record<string, string> = {};
+        try { d = JSON.parse(data.payload || '{}'); } catch { /* payload strano: come vuoto */ }
+        if (fn(d) === false) throw new RpcError(NON_DISPONIBILE, 'non disponibile qui');
         return 'ok';
       });
     rpc('vai_al_piano', (d) => this.azioni.vaiAlPiano(d.piano));
@@ -72,18 +80,33 @@ export class Voce {
     rpc('mostra_spot', () => this.azioni.mostraSpot());
   }
 
+  /** L'agente entra nella stanza qualche istante dopo il visitatore: lo si aspetta (massimo 10 s). */
+  private aspettaAgente(room: Room): Promise<RemoteParticipant | null> {
+    const gia = [...room.remoteParticipants.values()].find(eAgente);
+    if (gia) return Promise.resolve(gia);
+    return new Promise((ok) => {
+      const fine = (p: RemoteParticipant | null) => { clearTimeout(t); room.off(RoomEvent.ParticipantConnected, entra); ok(p); };
+      const entra = (p: RemoteParticipant) => { if (eAgente(p)) fine(p); };
+      const t = setTimeout(() => fine(null), ATTESA_AGENTE_MS);
+      room.on(RoomEvent.ParticipantConnected, entra);
+    });
+  }
+
   /** Domanda scritta: arriva all'agente come se fosse detta. */
   async scrivi(testo: string) {
     await this.avvia(false);
-    await this.room?.localParticipant.sendText(testo, { topic: 'lk.chat' });
+    const room = this.room; if (!room) return;
+    const agente = await this.aspettaAgente(room);
+    if (!agente) throw new Error('agente assente');
+    await room.localParticipant.sendText(testo, { topic: 'lk.chat', destinationIdentities: [agente.identity] });
   }
 
   /** La camera è arrivata a un piano: l'agente cambia robot. */
   async piano(piano: string) {
     this.pianoAttuale = piano;
     const room = this.room; if (!room) return;
-    const agente = [...room.remoteParticipants.values()].find((p) => p.isAgent || p.identity.startsWith('agent'));
-    if (!agente) return;
+    const agente = await this.aspettaAgente(room);
+    if (!agente || this.pianoAttuale !== piano) return; // nel frattempo la camera è andata altrove
     try {
       await room.localParticipant.performRpc({ destinationIdentity: agente.identity, method: 'agente.piano', payload: JSON.stringify({ piano }) });
     } catch { /* l'agente resta col ruolo di prima: non blocca la visita */ }

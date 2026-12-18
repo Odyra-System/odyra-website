@@ -66,9 +66,6 @@ async function avvia() {
     if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
   };
   new Router(regista);
-  montaPannelli();
-  montaFumetto();
-  const voce = montaVoce();
   const arrivo0 = regista.suArrivo;
   regista.suArrivo = (id) => {
     arrivo0?.(id);
@@ -179,6 +176,11 @@ async function avvia() {
   document.documentElement.dataset.pronto = '1';
 }
 
+// Pannelli, fumetto di Vera e voce valgono anche senza 3D (WebGL assente, ?senza3d, errori).
+montaPannelli();
+montaFumetto();
+const voce = montaVoce();
+
 avvia().catch((e) => {
   console.error(e);
   document.documentElement.classList.remove('con-3d'); // qualunque errore: si torna alla pagina normale
@@ -193,11 +195,14 @@ function montaVoce(): Voce {
   tasto?.insertAdjacentHTML('afterbegin', '<span class="onda" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></span>');
   const voce = new Voce({
     vaiAlPiano: (p) => {
-      const a = document.querySelector<HTMLAnchorElement>(`.destinazioni a[data-stanza="${p}"]`);
+      const a = document.querySelector<HTMLAnchorElement>(`.destinazioni a[data-stanza="${CSS.escape(String(p))}"]`);
       a?.click(); return Boolean(a);
     },
     mostraSezione,
-    apriCalendario: () => document.querySelector<HTMLElement>('.cta-demo')?.click(),
+    apriCalendario: () => {
+      const b = document.querySelector<HTMLElement>('.cta-demo');
+      b?.click(); return Boolean(b);
+    },
     mostraSpot: () => false, // lo spot arriva col file di Riccardo
     stato: (st) => {
       barra?.classList.toggle('attiva', st === 'ascolta' || st === 'parla');
@@ -208,13 +213,14 @@ function montaVoce(): Voce {
   });
   tasto?.addEventListener('click', () => {
     if (!voce.disponibile) { dici('La voce arriva a brevissimo. Intanto scorri i pannelli con le frecce.', false); return; }
-    if (voce.attiva) void voce.ferma(); else void voce.avvia().catch(() => {});
+    // dopo una domanda scritta la voce è collegata ma muta: il tasto accende il microfono, non chiude
+    if (voce.microfono) void voce.ferma(); else void voce.avvia(true).catch(() => {});
   });
   campo?.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !campo.value.trim()) return;
     if (!voce.disponibile) { dici('Presto potrai scrivermi qui. Intanto scorri i pannelli con le frecce.', false); return; }
     const q = campo.value.trim(); campo.value = '';
-    void voce.scrivi(q).catch(() => {});
+    void voce.scrivi(q).catch(() => dici('Non riesco a rispondere adesso. Puoi scorrere i pannelli o prenotare una call.', false));
   });
   return voce;
 }
