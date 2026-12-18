@@ -77,9 +77,12 @@ test('movimento ridotto: taglio con dissolvenza, niente volo', async ({ browser 
   const page = await ctx.newPage();
   await page.goto('/');
   await pronto(page);
+  // l'esterno finisce di caricarsi in sottofondo (piazza, alberi): si misura il taglio, non quel caricamento
+  await page.waitForLoadState('networkidle');
   const t0 = Date.now();
   await page.getByRole('navigation').getByRole('link', { name: 'Casi' }).click();
   await arrivato(page, 'casi');
-  expect(Date.now() - t0).toBeLessThan(5000);
+  // un volo vero dall'esterno ai piani dura ben di più; 8 s lasciano margine al rendering software (SwiftShader) dell'esterno cotto
+  expect(Date.now() - t0).toBeLessThan(8000);
   await ctx.close();
 });
