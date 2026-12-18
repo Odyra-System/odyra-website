@@ -226,3 +226,10 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
     max-height: 84px; overflow-y: auto; border-radius: 16px; }
   .fumetto-nome { margin-bottom: 4px; font-size: 10.5px; }
 }
+
+/* Loghi di chi ci supporta (piano Soluzioni) */
+.pannelli .loghi { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-top: 8px; }
+.pannelli .loghi img { display: block; width: 100%; height: auto; background: #fff; border-radius: 14px; padding: 10px; box-sizing: border-box; }
+.pannelli .loghi img.quadrato { width: 96px; padding: 0; background: none; border-radius: 22px; }
+.pannelli .loghi img.operatori { grid-column: 1 / -1; max-width: 210px; justify-self: center; }
+@media (max-width: 760px) { .pannelli .loghi img.operatori { max-width: 190px; } }

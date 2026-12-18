@@ -63,6 +63,25 @@
       "titolo": "Add-on by Odyra",
       "testo": "L'intelligenza artificiale è un fiume in piena: potente, creativa, imprevedibile. Gli Add-on by Odyra ne sono gli argini.\n\nL'AI comprende, ascolta e sceglie le parole più adatte. Ogni azione che conta, però, scorre entro un canale di codice deterministico: regole precise, verifiche rigorose, nessuno spazio per l'arbitrio. La libertà del linguaggio, unita al rigore dell'ingegneria.\n\nNe nasce un agente che opera con precisione e coerenza, per la massima soddisfazione e con errori prossimi allo 0%.",
       "punti": []
+    },
+    {
+      "id": "supportati",
+      "titolo": "Siamo supportati da.",
+      "testo": "",
+      "punti": [
+        {
+          "chi": "Meta",
+          "cosa": "Tech Provider."
+        },
+        {
+          "chi": "WhatsApp",
+          "cosa": "canale ufficiale."
+        },
+        {
+          "chi": "Operatori telefonici",
+          "cosa": "TIM, Vodafone, Fastweb, Iliad, PosteMobile, Very Mobile, Sky Mobile, CoopVoce, Optima, Lyca Mobile, Noitel, Kena Mobile, Rabona Mobile, Tiscali, Spusu."
+        }
+      ]
     }
   ]
 }
