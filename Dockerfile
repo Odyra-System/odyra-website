@@ -4,6 +4,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# indirizzo del servizio biglietto (variabile del servizio Railway, passata al build)
+ARG VITE_BIGLIETTO_URL
+ENV VITE_BIGLIETTO_URL=$VITE_BIGLIETTO_URL
 RUN npx tsc --noEmit -p . && npx vite build
 
 FROM nginx:1.27-alpine
