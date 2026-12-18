@@ -164,8 +164,11 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
   -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px #5ccbf055); }
 .pannelli-cap { flex: 1; }
 .pannelli-tratti { display: flex; gap: 6px; }
-.pannelli-tratti i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff22; transition: background .3s; }
-.pannelli-tratti i.on { background: linear-gradient(90deg, var(--cyan), var(--cyan-hi)); box-shadow: 0 0 10px var(--cyan); }
+.pannelli-tratti button { flex: 1; height: 4px; padding: 0; border: 0; border-radius: 4px; background: #ffffff22; transition: background .3s; cursor: pointer;
+  /* area di clic più alta della riga che si vede */ box-shadow: 0 0 0 0 transparent; outline-offset: 6px; position: relative; }
+.pannelli-tratti button::after { content: ""; position: absolute; inset: -10px 0; }
+.pannelli-tratti button:hover { background: #ffffff55; }
+.pannelli-tratti button.on { background: linear-gradient(90deg, var(--cyan), var(--cyan-hi)); box-shadow: 0 0 10px var(--cyan); }
 .pannelli-nome { display: block; margin-top: 9px; color: var(--cyan); font: 700 11.5px/1.2 var(--font); letter-spacing: .24em; }
 .pannelli-nome em { font-style: normal; color: #7f95b3; letter-spacing: .08em; font-weight: 600; }
 .pannelli .sezione h2 { font-size: 30px; line-height: 1.1; margin: 12px 0; letter-spacing: -.01em; }
@@ -203,3 +206,23 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 /* tasto invia della domanda scritta */
 .parla-invia { background: none !important; color: var(--cyan-hi) !important; padding: 10px !important; font-size: 20px !important; }
 .parla-invia[hidden] { display: none !important; }
+
+/* Pannelli: leggibili anche senza parlare (18/12) */
+.con-3d .pannelli { max-height: calc(100vh - 230px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.con-3d .pannelli:not([data-pannelli="reception"]) { left: auto; right: clamp(16px, 3vw, 40px); } /* ai piani il robot sta a sinistra */
+.pannelli-frecce { position: sticky; bottom: -20px; padding: 10px 0 4px; align-items: center; }
+.pannelli.aperti .pannelli-frecce { background: rgba(9,24,48,.92); }
+.pannelli-frecce .pannelli-tutto { width: auto; height: auto; white-space: nowrap; margin-right: auto; font: 700 13.5px/1 var(--font); padding: 11px 16px; border-radius: 99px; border: 1px solid var(--bordo); background: #ffffff10; color: var(--on-ink); cursor: pointer; }
+.pannelli-frecce .pannelli-tutto:hover { background: var(--cyan); color: var(--ink); }
+.pannelli.aperti .pannelli-indietro, .pannelli.aperti .pannelli-avanti { display: none; }
+.pannelli.aperti .sezione + .sezione { border-top: 1px solid var(--bordo); margin-top: 18px; padding-top: 4px; }
+.pannelli.aperti .pannelli-nome em { display: none; }
+@media (min-width: 761px) { .con-3d body[data-stanza]:not([data-stanza="reception"]):not([data-stanza="esterno"]) .fumetto { left: 30%; top: 22%; } }
+.pannelli-aperti .fumetto { opacity: .0; pointer-events: none; }
+@media (max-width: 760px) {
+  .con-3d .pannelli, .con-3d .pannelli:not([data-pannelli="reception"]) { left: 12px; right: 12px; width: auto; top: 136px; max-height: calc(100vh - 136px - 190px); padding: 18px 18px 12px; }
+  .pannelli .sezione h2 { font-size: 24px; }
+  .con-3d body[data-stanza]:not([data-stanza="esterno"]) .fumetto { left: 12px; right: 12px; top: auto; bottom: 92px; width: auto; padding: 12px 14px; font-size: 14px;
+    max-height: 84px; overflow-y: auto; border-radius: 16px; }
+  .fumetto-nome { margin-bottom: 4px; font-size: 10.5px; }
+}

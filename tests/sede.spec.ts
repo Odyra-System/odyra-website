@@ -106,7 +106,7 @@ test('reception: pannelli a sezioni e fumetto di Vera', async ({ page }) => {
   await arrivato(page, 'reception');
   const pannelli = page.locator('main[data-pannelli]');
   await expect(pannelli.locator('.pannelli-num')).toHaveText('01');
-  await expect(pannelli.locator('.pannelli-tratti i')).toHaveCount(5);
+  await expect(pannelli.locator('.pannelli-tratti button')).toHaveCount(5);
   await expect(pannelli.locator('.sezione:visible h2')).toHaveText('La voce è la nuova interfaccia.');
   await pannelli.getByRole('button', { name: 'Sezione successiva' }).click();
   await expect(pannelli.locator('.pannelli-num')).toHaveText('02');
@@ -129,7 +129,7 @@ test('piani: pannelli a sezioni anche ai piani, barra della voce presente', asyn
   await pronto(page);
   await arrivato(page, 'partner');
   const pannelli = page.locator('main[data-pannelli="partner"]');
-  await expect(pannelli.locator('.pannelli-tratti i')).toHaveCount(4);
+  await expect(pannelli.locator('.pannelli-tratti button')).toHaveCount(4);
   await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Voi mettete il marchio. Noi il motore.');
   await pannelli.getByRole('button', { name: 'Sezione successiva' }).click();
   await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Come guadagnate.');
@@ -167,4 +167,18 @@ test('voce: mai sull\'esterno, parte da sola entrando in reception', async ({ pa
   await page.getByRole('navigation').getByRole('link', { name: 'Esterno' }).click();
   await arrivato(page, 'esterno');
   await expect(page.locator('main[data-pannelli]')).toHaveCount(0);
+});
+
+test('pannelli senza parlare: «Leggi tutto» apre tutte le sezioni, i tratti portano a una sezione', async ({ page }) => {
+  await page.goto('/tecnologia/?senzavoce');
+  await pronto(page);
+  await arrivato(page, 'tecnologia');
+  const pannelli = page.locator('main[data-pannelli="tecnologia"]');
+  await pannelli.getByRole('button', { name: /Sezione 3:/ }).click();
+  await expect(pannelli.locator('.sezione:visible h2')).toHaveText('Le regole importanti stanno nel codice.');
+  await pannelli.getByRole('button', { name: 'Leggi tutto' }).click();
+  await expect(pannelli.locator('.sezione:visible')).toHaveCount(4);
+  await page.screenshot({ path: 'shots/pannelli-aperti.png' });
+  await pannelli.getByRole('button', { name: 'Chiudi' }).click();
+  await expect(pannelli.locator('.sezione:visible')).toHaveCount(1);
 });
