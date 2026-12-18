@@ -64,14 +64,27 @@ async function avvia() {
 
   // receptionist: dietro il banco, ti segue con lo sguardo; quando vai a un altro piano indica l'ascensore
   Robottino.sguardo = motore.camera.position;
-  const [robot, edificio, reception] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), parametri.has('vecchia') ? caricaReception() : caricaReceptionCotta()]);
-  terra.gruppo.add(edificio, reception);
+  // Si aspetta solo ciò che si vede alla prima inquadratura. Chi arriva dalla home vede l'esterno:
+  // la reception (3 MB) si carica dopo, mentre legge, e prima di arrivarci col volo.
+  const partenza = stanzaDaPercorso(location.pathname);
+  const pReception = (parametri.has('vecchia') ? caricaReception() : caricaReceptionCotta()).then(async (r) => {
+    terra.gruppo.add(r);
+    await motore.renderer.compileAsync(r, motore.camera, scena); // shader pronti prima di entrare: niente scatto
+    motore.richiediRender();
+    return r;
+  });
   // esterno cotto: quando c'è sostituisce il terreno provvisorio
-  void caricaEsterno().then((e) => {
+  const pEsterno = caricaEsterno().then((e) => {
     if (!e) return;
     for (const n of ['terreno', 'terreno-striscia']) { const o = terra.gruppo.getObjectByName(n); if (o) o.visible = false; }
     terra.gruppo.add(e);
+    motore.richiediRender();
   });
+  const [robot, edificio] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), partenza === 'esterno' ? pEsterno : pReception]);
+  terra.gruppo.add(edificio);
+  regista.attesaTerra = pReception;
+  let terraPronta = false;
+  void pReception.then(() => { terraPronta = true; });
   robot.gruppo.position.set(-4, 1.8, -2.5);
   robot.ridotto = regista.movimentoRidotto;
   robot.bersaglio = motore.camera.position;
@@ -131,7 +144,7 @@ async function avvia() {
   };
   motore.continuo = parametri.has('continuo');
 
-  await regista.posizionaSubito(stanzaDaPercorso(location.pathname));
+  await regista.posizionaSubito(partenza);
   await motore.renderer.compileAsync(scena, motore.camera);
   svegliaRobot();
 
@@ -142,6 +155,7 @@ async function avvia() {
       stanza: () => regista.stanza,
       piano: () => regista.piano,
       inViaggio: () => regista.inViaggio,
+      terraPronta: () => terraPronta,
       profilo: () => ({ nome: adattatore.profilo.nome, dpr: adattatore.dpr }),
       vai: (id: IdStanza) => { if (id in STANZE) document.querySelector<HTMLAnchorElement>(`.destinazioni a[data-stanza="${id}"]`)?.click(); },
       info: () => ({ ...motore.renderer.info.render, ...motore.renderer.info.memory }),

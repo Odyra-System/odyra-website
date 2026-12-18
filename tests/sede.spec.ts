@@ -79,10 +79,11 @@ test('movimento ridotto: taglio con dissolvenza, niente volo', async ({ browser 
   await pronto(page);
   // l'esterno finisce di caricarsi in sottofondo (piazza, alberi): si misura il taglio, non quel caricamento
   await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => (window as any).__sede.terraPronta());
   const t0 = Date.now();
   await page.getByRole('navigation').getByRole('link', { name: 'Casi' }).click();
   await arrivato(page, 'casi');
-  // un volo vero dall'esterno ai piani dura ben di più; 8 s lasciano margine al rendering software (SwiftShader) dell'esterno cotto
-  expect(Date.now() - t0).toBeLessThan(8000);
+  // in SwiftShader il volo vero esterno→Casi dura ~25 s, il taglio ~6 s: sotto i 12 s è di sicuro un taglio
+  expect(Date.now() - t0).toBeLessThan(12000);
   await ctx.close();
 });

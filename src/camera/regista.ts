@@ -118,6 +118,9 @@ export class Regista {
   }
 
   // ---------- viaggio ----------
+  // la reception si carica dopo l'esterno (main.ts): chi entra prima che sia pronta aspetta qui
+  attesaTerra: Promise<unknown> = Promise.resolve();
+
   async vaiA(id: IdStanza) {
     if (this.inAscensore) { this.inCoda = id; return; } // le porte sono chiuse: si cambia meta all'uscita
     if (this.gettone) this.gettone.annullato = true;
@@ -128,6 +131,8 @@ export class Regista {
     this.ui.inViaggio(true);
     this.suPartenza?.(this.stanza, id);
     try {
+      if (id !== 'esterno') await this.attesaTerra;
+      if (g.annullato) return;
       if (this.movimentoRidotto) await this.taglio(id, g);
       else await this.viaggio(id, g);
       this.stanza = id;
