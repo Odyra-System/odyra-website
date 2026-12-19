@@ -74,8 +74,7 @@ export class Regista {
         const grp = await mod.costruisci(this.m.renderer);
         grp.visible = false;
         this.m.scena.add(grp);
-        // compila gli shader prima di mostrarlo: niente scatti all'apertura delle porte
-        await this.m.renderer.compileAsync(this.m.scena, this.m.camera);
+        await this.prepara(grp);
         this.piani.set(n, grp);
         this.caricamenti.delete(n);
         return grp;
@@ -83,6 +82,38 @@ export class Regista {
       this.caricamenti.set(n, p);
     }
     return p;
+  }
+
+  /**
+   * Prepara la GPU prima di mostrare un piano, così all'apertura delle porte non c'è il fermo di
+   * 0,5–0,7 s misurato il 19/12 nel Chrome di Riccardo (un solo fotogramma da 710 ms).
+   * Shader: three sceglie il programma in base alle luci visibili; compilando col piano nascosto
+   * venivano compilati per le luci del piano vecchio e ricompilati tutti all'arrivo. Si compila
+   * quindi nello stato d'arrivo (piano nuovo visibile, gli altri nascosti), in modo sincrono:
+   * nessun fotogramma vede lo scambio. Texture: caricate sulla GPU una per fotogramma.
+   */
+  private async prepara(grp: THREE.Group) {
+    const r = this.m.renderer;
+    const visibili = this.m.scena.children.filter((c) => c.visible && c.name.startsWith('piano-'));
+    for (const c of visibili) c.visible = false;
+    grp.visible = true;
+    const pronto = r.compileAsync(this.m.scena, this.m.camera); // la compilazione parte qui, sincrona
+    grp.visible = false;
+    for (const c of visibili) c.visible = true;
+    const texture = new Set<THREE.Texture>();
+    grp.traverse((o) => {
+      const mat = (o as THREE.Mesh).material;
+      if (!mat) return;
+      for (const m of Array.isArray(mat) ? mat : [mat]) {
+        for (const val of Object.values(m)) if ((val as THREE.Texture)?.isTexture) texture.add(val as THREE.Texture);
+      }
+    });
+    for (const t of texture) {
+      if ((t as THREE.VideoTexture).isVideoTexture) continue;
+      await new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 60); }); // anche a pagina nascosta
+      r.initTexture(t);
+    }
+    await pronto;
   }
 
   private mostraPiano(n: number) {
