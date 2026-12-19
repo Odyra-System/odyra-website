@@ -74,7 +74,6 @@ export class Regista {
         const grp = await mod.costruisci(this.m.renderer);
         grp.visible = false;
         this.m.scena.add(grp);
-        await this.prepara(grp);
         this.piani.set(n, grp);
         this.caricamenti.delete(n);
         return grp;
@@ -92,7 +91,14 @@ export class Regista {
    * quindi nello stato d'arrivo (piano nuovo visibile, gli altri nascosti), in modo sincrono:
    * nessun fotogramma vede lo scambio. Texture: caricate sulla GPU una per fotogramma.
    */
-  private async prepara(grp: THREE.Group) {
+  private preparati = new WeakMap<THREE.Group, Promise<void>>();
+  private prepara(grp: THREE.Group): Promise<void> {
+    let p = this.preparati.get(grp);
+    if (!p) { p = this.preparaGPU(grp); this.preparati.set(grp, p); }
+    return p;
+  }
+
+  private async preparaGPU(grp: THREE.Group) {
     const r = this.m.renderer;
     const visibili = this.m.scena.children.filter((c) => c.visible && c.name.startsWith('piano-'));
     for (const c of visibili) c.visible = false;
@@ -106,6 +112,8 @@ export class Regista {
       if (!mat) return;
       for (const m of Array.isArray(mat) ? mat : [mat]) {
         for (const val of Object.values(m)) if ((val as THREE.Texture)?.isTexture) texture.add(val as THREE.Texture);
+        const uni = (m as THREE.ShaderMaterial).uniforms;
+        if (uni) for (const u of Object.values(uni)) if ((u?.value as THREE.Texture)?.isTexture) texture.add(u.value as THREE.Texture);
       }
     });
     for (const t of texture) {
@@ -140,7 +148,7 @@ export class Regista {
   // ---------- arrivo diretto (primo caricamento o movimento ridotto) ----------
   async posizionaSubito(id: IdStanza) {
     const s = STANZE[id];
-    if (s.piano > 0) await this.caricaPiano(s.piano);
+    if (s.piano > 0) await this.prepara(await this.caricaPiano(s.piano));
     this.mostraPiano(s.piano);
     this.porteIngresso(id === 'esterno' ? 0 : 1);
     this.asc.imposta(1);
@@ -232,7 +240,8 @@ export class Regista {
       this.asc.indica(this.piano, meta.piano);
       const lento = setTimeout(() => this.ui.pianoLento(), 2500);
       try {
-        await Promise.all([caricamento, attendi(this.m, 1.1, new Gettone())]);
+        // la GPU si prepara qui, a porte chiuse: gli eventuali fotogrammi lunghi non si vedono camminando
+        await Promise.all([caricamento.then((grp) => this.prepara(grp)), attendi(this.m, 1.1, new Gettone())]);
       } finally { clearTimeout(lento); }
       this.mostraPiano(meta.piano);
       this.porteIngresso(1);
