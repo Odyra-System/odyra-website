@@ -183,16 +183,15 @@ test('pannelli senza parlare: «Leggi tutto» apre tutte le sezioni, i tratti po
   await expect(pannelli.locator('.sezione:visible')).toHaveCount(1);
 });
 
-test('casi: schermo con l\'anteprima e «Guarda la demo» apre il video senza uscire dalla sede', async ({ page }) => {
-  await page.goto('/casi/?senzavoce');
+test('soluzioni: «Guarda le demo per settore» fa scegliere il settore e apre il video senza uscire dalla sede', async ({ page }) => {
+  await page.goto('/soluzioni/?senzavoce');
   await pronto(page);
-  await arrivato(page, 'casi');
-  await page.getByRole('button', { name: /Guarda le demo/ }).click();
+  await arrivato(page, 'soluzioni');
+  await page.getByRole('button', { name: /Guarda le demo per settore/ }).click();
   const d = page.locator('dialog.spot');
   await expect(d.getByRole('heading', { name: 'Scegli il settore' })).toBeVisible();
   await expect(d.locator('.spot-carta')).toHaveCount(5);
   await d.getByRole('button', { name: /^Beauty/ }).click();
-  await expect(d).toBeVisible();
   await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/beauty.mp4');
   await d.getByRole('button', { name: 'Chiudi' }).click();
   await expect(d).toBeHidden();
@@ -223,8 +222,8 @@ test('partner: «Guarda i video» fa scegliere chi sei, poi parte il video giust
   await expect(d.locator('video')).toBeVisible();
 });
 
-test('soluzioni: nessun video al piano', async ({ page }) => {
-  await page.goto('/soluzioni/?senzavoce');
+test('casi: nessun video al piano (solo i quadri dei partner)', async ({ page }) => {
+  await page.goto('/casi/?senzavoce');
   await pronto(page);
   await expect(page.locator('[data-spot]')).toHaveCount(0);
 });

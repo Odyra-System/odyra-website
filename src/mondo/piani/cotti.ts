@@ -35,8 +35,7 @@ const SCHEDE: Record<IdPiano, Scheda> = {
   partner: { robot: [-0.8, 1.5, 1.4], opzioni: { cuffie: false }, luce: 0xffd9b0, lucido: 0.35, zone: [{ x: 5.8, z: 6.3, r: 3.0 }],
     schermo: { pos: [-9.7, 2.05, 2.75], rotY: SX, w: 4.5, anteprima: '/video/spot/software-house-anteprima.mp4', poster: '/video/spot/software-house-poster.webp', piano: 'partner' } },
   tecnologia: { robot: [0.2, 1.5, 1.8], opzioni: { cuffie: false, aureola: true }, luce: 0xe6f0ff, lucido: 0.25, neon: 0.4 },
-  casi: { robot: [1.4, 1.5, 2.0], opzioni: { cuffie: false }, luce: 0xffe8d0, lucido: 0.4, quadri: QUADRI_CASI,
-    schermo: { pos: [2.965, 1.9, 5.0], rotY: DX, w: 2.6, anteprima: '/video/spot/beauty-anteprima.mp4', poster: '/video/spot/beauty-poster.webp', piano: 'casi' } },
+  casi: { robot: [1.4, 1.5, 2.0], opzioni: { cuffie: false }, luce: 0xffe8d0, lucido: 0.4, quadri: QUADRI_CASI },
 };
 
 export async function costruisci(renderer: THREE.WebGLRenderer, id: IdPiano): Promise<THREE.Group> {

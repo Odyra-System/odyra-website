@@ -1,6 +1,6 @@
 // Video della sede, in un pannello di vetro sopra la scena, con l'audio.
 // Raccolte: in reception e a Partner (schermo 3D) i video per pubblico (software house, catene),
-// a Casi studio le demo per settore.
+// a Soluzioni le demo per settore.
 // Un settore nuovo = una riga in VIDEO e il suo id in RACCOLTE.casi, più i file in public/video/spot/.
 // Il file si scarica solo quando qualcuno lo apre (preload="none"); chiudendo si ferma.
 export interface Video { titolo: string; etichetta: string; src: string; poster: string }
@@ -20,7 +20,7 @@ export const VIDEO: Record<string, Video> = {
 export const RACCOLTE: Record<string, { titolo: string; domanda: string; video: string[] }> = {
   reception: { titolo: 'Odyra in un video', domanda: 'Chi sei?', video: ['software-house', 'catene'] },
   partner: { titolo: 'Odyra in un video', domanda: 'Chi sei?', video: ['software-house', 'catene'] },
-  casi: { titolo: 'Le demo per settore', domanda: 'Scegli il settore', video: ['beauty', 'fisioterapia', 'veterinario', 'dentale', 'automotive'] },
+  soluzioni: { titolo: 'Le demo per settore', domanda: 'Scegli il settore', video: ['beauty', 'fisioterapia', 'veterinario', 'dentale', 'automotive'] },
 };
 
 let dialogo: HTMLDialogElement | null = null;
