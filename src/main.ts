@@ -25,6 +25,7 @@ import { montaSkyline } from './mondo/skyline';
 import { caricaReception } from './mondo/reception';
 import { caricaReceptionCotta } from './mondo/receptionCotta';
 import { statoRiflessi } from './mondo/pavimentoLucido';
+import { avanzamento, chiudiCaricamento } from './ui/caricamento';
 
 const parametri = new URLSearchParams(location.search);
 // assegnata da montaVoce: fa partire la voce da sola (primo gesto, ingresso nell'edificio)
@@ -35,10 +36,10 @@ const ROBOT: Record<string, string> = { reception: 'Vera', soluzioni: 'Leo', par
 
 
 async function avvia() {
-  if (parametri.has('senza3d')) return;
+  if (parametri.has('senza3d')) { chiudiCaricamento(true); return; }
   const prova = document.createElement('canvas');
   const gl = prova.getContext('webgl2');
-  if (!gl) return; // nessun WebGL 2: pagina normale
+  if (!gl) { chiudiCaricamento(true); return; } // nessun WebGL 2: pagina normale
 
   const profilo = profiloIniziale(gl);
   gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -48,7 +49,8 @@ async function avvia() {
   const { scena } = motore;
 
   const cielo = montaCielo(scena, motore.renderer);
-  void montaPanorama(scena, cielo); // in parallelo: finché non arriva resta il cielo
+  // il panorama della città fa parte della prima inquadratura: il caricamento lo aspetta (al massimo 8 s)
+  const pPanorama = Promise.race([montaPanorama(scena, cielo).catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
   // skyline di Milano (panorami AI su archi lontani): tolto il 17/12, a Riccardo non piace. Si riattiva con ?skyline
   if (new URLSearchParams(location.search).has('skyline')) montaSkyline(scena, -148).then(() => motore.richiediRender()).catch(() => {});
   scena.fog = new THREE.Fog(0x0b1f44, 160, 420);
@@ -93,7 +95,13 @@ async function avvia() {
   // Si aspetta solo ciò che si vede alla prima inquadratura. Chi arriva dalla home vede l'esterno:
   // la reception (3 MB) si carica dopo, mentre legge, e prima di arrivarci col volo.
   const partenza = stanzaDaPercorso(location.pathname);
-  const pReception = (parametri.has('vecchia') ? caricaReception() : caricaReceptionCotta()).then(async (r) => {
+  // il piano d'arrivo parte subito, insieme al resto (prima aspettava robot ed edificio)
+  if (STANZE[partenza].piano > 0) void regista.caricaPiano(STANZE[partenza].piano).catch(() => {});
+  // la reception si scarica subito solo se è la prima inquadratura; altrimenti dopo, a sede già visibile,
+  // per non rubare banda a ciò che si vede (aperto su un piano prima aspettava anche i suoi 3 MB)
+  let partiReception!: () => void;
+  const viaReception = partenza === 'reception' ? Promise.resolve() : new Promise<void>((r) => { partiReception = r; });
+  const pReception = viaReception.then(() => parametri.has('vecchia') ? caricaReception() : caricaReceptionCotta()).then(async (r) => {
     terra.gruppo.add(r);
     await motore.renderer.compileAsync(r, motore.camera, scena); // shader pronti prima di entrare: niente scatto
     motore.richiediRender();
@@ -106,7 +114,7 @@ async function avvia() {
     terra.gruppo.add(e);
     motore.richiediRender();
   });
-  const [robot, edificio] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), partenza === 'esterno' ? pEsterno : pReception]);
+  const [robot, edificio] = await Promise.all([Robottino.crea(motore.renderer, 0.55), caricaEdificio(), partenza === 'esterno' ? pEsterno : partenza === 'reception' ? pReception : null]);
   terra.gruppo.add(edificio);
   regista.attesaTerra = pReception;
   let terraPronta = false;
@@ -170,9 +178,14 @@ async function avvia() {
   };
   motore.continuo = parametri.has('continuo');
 
+  avanzamento(90);
   await regista.posizionaSubito(partenza);
+  avanzamento(94);
+  await pPanorama;
   await motore.renderer.compileAsync(scena, motore.camera);
+  avanzamento(98);
   svegliaRobot();
+  motore.richiediRender();
 
   // ganci per i test automatici e per le misure
   Object.assign(window, {
@@ -189,6 +202,8 @@ async function avvia() {
     },
   });
   document.documentElement.dataset.pronto = '1';
+  chiudiCaricamento();
+  partiReception?.();
 }
 
 // Pannelli, fumetto di Vera e voce valgono anche senza 3D (WebGL assente, ?senza3d, errori).
@@ -199,6 +214,7 @@ const voce = montaVoce();
 
 avvia().catch((e) => {
   console.error(e);
+  chiudiCaricamento(true);
   document.documentElement.classList.remove('con-3d'); // qualunque errore: si torna alla pagina normale
 });
 
@@ -208,6 +224,7 @@ function montaVoce(): Voce {
   const testo = barra?.querySelector<HTMLElement>('.parla-testo');
   const tasto = barra?.querySelector<HTMLButtonElement>('.parla-tasto');
   const campo = barra?.querySelector<HTMLInputElement>('input');
+  if (campo && matchMedia('(max-width: 480px)').matches) campo.placeholder = 'Scrivi qui…'; // sul telefono il campo è corto
   let livello: LivelloVoce | null = null;
   let giaPartita = new URLSearchParams(location.search).has('senzavoce');
   avviaDaSola = (stanza = document.body.dataset.stanza) => {

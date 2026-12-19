@@ -210,7 +210,8 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 /* Pannelli: leggibili anche senza parlare (18/12) */
 .con-3d .pannelli { max-height: calc(100vh - 230px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .con-3d .pannelli:not([data-pannelli="reception"]) { left: auto; right: clamp(16px, 3vw, 40px); } /* ai piani il robot sta a sinistra */
-.pannelli-frecce { position: sticky; bottom: -20px; padding: 10px 0 4px; align-items: center; }
+.pannelli-frecce { position: sticky; bottom: -20px; padding: 18px 0 6px; align-items: center; z-index: 1;
+  background: linear-gradient(to bottom, rgba(9,24,48,0), rgba(9,24,48,.95) 35%); } /* il testo che scorre passa sotto, non si sovrappone */
 .pannelli.aperti .pannelli-frecce { background: rgba(9,24,48,.92); }
 .pannelli-frecce .pannelli-tutto { width: auto; height: auto; white-space: nowrap; margin-right: auto; font: 700 13.5px/1 var(--font); padding: 11px 16px; border-radius: 99px; border: 1px solid var(--bordo); background: #ffffff10; color: var(--on-ink); cursor: pointer; }
 .pannelli-frecce .pannelli-tutto:hover { background: var(--cyan); color: var(--ink); }
@@ -225,6 +226,15 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
   .con-3d body[data-stanza]:not([data-stanza="esterno"]) .fumetto { left: 12px; right: 12px; top: auto; bottom: 92px; width: auto; padding: 12px 14px; font-size: 14px;
     max-height: 84px; overflow-y: auto; border-radius: 16px; }
   .fumetto-nome { margin-bottom: 4px; font-size: 10.5px; }
+  .con-3d .pannelli, .con-3d .pannelli:not([data-pannelli="reception"]) { max-height: calc(100dvh - 136px - 190px); }
+  /* fumetto con le scelte («Sì, raccontami»): più alto, e il pannello gli lascia posto */
+  .con-3d body[data-stanza]:not([data-stanza="esterno"]) .fumetto:has(.fumetto-scelte:not([hidden])) { max-height: 150px; }
+  .con-3d body:has(.fumetto-scelte:not([hidden])) .pannelli { max-height: calc(100dvh - 136px - 256px); }
+  .fumetto-scelte { margin-top: 8px; }
+  .fumetto-scelte button { padding: 8px 12px; font-size: 13px; }
+  /* tutte e sei le stanze in una riga; se non ci stanno, sfumano a destra e si scorrono */
+  .destinazioni { gap: 11px; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .destinazioni a { font-size: 13px; }
 }
 
 /* Loghi di chi ci supporta (piano Soluzioni) */
@@ -238,3 +248,18 @@ dialog.prenota::backdrop { background: rgba(3, 10, 24, 0.45); }
 dialog.spot { width: min(1100px, calc(100vw - 32px)); }
 .spot-video { padding: 0 14px 14px; }
 .spot-video video { display: block; width: 100%; max-height: calc(100vh - 170px); aspect-ratio: 16 / 9; border-radius: 12px; background: #000; }
+
+/* schermata di caricamento: copre la scena finché il 3D non è pronto */
+#caricamento { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 40%, #0d2a5c 0%, #071a3a 55%, #040e22 100%); color: #e8f3ff;
+  transition: opacity .6s ease, visibility 0s linear .6s; }
+#caricamento.chiuso { opacity: 0; visibility: hidden; pointer-events: none; }
+#caricamento .car-centro { display: grid; justify-items: center; gap: 14px; text-align: center; }
+#caricamento img { width: 64px; height: 64px; animation: car-respiro 2.4s ease-in-out infinite; }
+#caricamento .car-nome { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: .04em; }
+#caricamento .car-barra { width: min(260px, 60vw); height: 3px; border-radius: 3px; background: rgba(92, 203, 240, .18); overflow: hidden; }
+#caricamento .car-barra i { display: block; height: 100%; background: #5ccbf0; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+#caricamento .car-testo { margin: 0; font-size: .9rem; opacity: .75; }
+#caricamento .car-pct { font-variant-numeric: tabular-nums; }
+@keyframes car-respiro { 50% { opacity: .55; transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) { #caricamento img { animation: none; } #caricamento, #caricamento .car-barra i { transition: none; } }

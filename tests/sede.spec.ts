@@ -208,3 +208,16 @@ for (const piano of ['soluzioni', 'partner']) {
     await expect(d).toBeHidden();
   });
 }
+
+test('caricamento: la schermata copre la sede finché il 3D non è pronto, poi sparisce', async ({ page }) => {
+  await page.goto('/partner/?senzavoce');
+  await expect(page.locator('#caricamento')).toBeVisible();
+  await pronto(page);
+  await expect(page.locator('#caricamento')).toHaveCount(0, { timeout: 5000 });
+});
+
+test('caricamento: senza 3D la schermata non blocca la pagina', async ({ page }) => {
+  await page.goto('/partner/?senza3d');
+  await expect(page.locator('#caricamento')).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator('main h1, main h2').first()).toBeVisible();
+});
