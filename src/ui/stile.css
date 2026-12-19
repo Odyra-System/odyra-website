@@ -265,11 +265,11 @@ dialog.spot { width: min(1100px, calc(100vw - 32px)); }
 @media (prefers-reduced-motion: reduce) { #caricamento img { animation: none; } #caricamento, #caricamento .car-barra i { transition: none; } }
 
 /* scelta del video (chi sei, quale settore) */
-.spot-scelta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 6px; }
+.spot-scelta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 38vw), 1fr)); gap: 12px; margin-top: 6px; }
 .spot-carta { display: grid; gap: 10px; padding: 10px; border-radius: 16px; border: 1px solid var(--bordo); background: #ffffff0d; color: var(--on-ink);
   font: 700 15px/1.2 var(--font); text-align: left; cursor: pointer; transition: background .2s, border-color .2s; }
 .spot-carta:hover, .spot-carta:focus-visible { background: #5ccbf01f; border-color: var(--cyan); }
 .spot-carta img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
 .spot-carta span::after { content: " ▶"; color: var(--cyan); }
 .spot-scelta[hidden], .spot-video[hidden] { display: none; }
-.spot-scelta { margin-bottom: 14px; }
+.spot-scelta { margin: 0 !important; padding: 2px 16px 16px; overflow-y: auto; }

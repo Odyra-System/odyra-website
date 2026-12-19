@@ -11,12 +11,16 @@ export const VIDEO: Record<string, Video> = {
   'software-house': { titolo: 'Odyra per le software house', etichetta: 'Sono una software house', ...file('software-house') },
   catene: { titolo: 'Odyra per le aziende con più sedi', etichetta: 'Ho un\'azienda con più sedi', ...file('catene') },
   beauty: { titolo: 'Beauty: tre casi, dal vivo', etichetta: 'Beauty', ...file('beauty') },
+  fisioterapia: { titolo: 'Fisioterapia e poliambulatori: tre casi, dal vivo', etichetta: 'Fisioterapia e poliambulatori', ...file('fisioterapia') },
+  veterinario: { titolo: 'Veterinario: tre casi, dal vivo', etichetta: 'Veterinario', ...file('veterinario') },
+  dentale: { titolo: 'Dentale: tre casi, dal vivo', etichetta: 'Dentale', ...file('dentale') },
+  automotive: { titolo: 'Automotive: tre casi, dal vivo', etichetta: 'Automotive', ...file('automotive') },
 };
 
 export const RACCOLTE: Record<string, { titolo: string; domanda: string; video: string[] }> = {
   reception: { titolo: 'Odyra in un video', domanda: 'Chi sei?', video: ['software-house', 'catene'] },
   partner: { titolo: 'Odyra in un video', domanda: 'Chi sei?', video: ['software-house', 'catene'] },
-  casi: { titolo: 'Le demo per settore', domanda: 'Scegli il settore', video: ['beauty'] },
+  casi: { titolo: 'Le demo per settore', domanda: 'Scegli il settore', video: ['beauty', 'fisioterapia', 'veterinario', 'dentale', 'automotive'] },
 };
 
 let dialogo: HTMLDialogElement | null = null;

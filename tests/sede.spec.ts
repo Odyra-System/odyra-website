@@ -189,6 +189,9 @@ test('casi: schermo con l\'anteprima e «Guarda la demo» apre il video senza us
   await arrivato(page, 'casi');
   await page.getByRole('button', { name: /Guarda le demo/ }).click();
   const d = page.locator('dialog.spot');
+  await expect(d.getByRole('heading', { name: 'Scegli il settore' })).toBeVisible();
+  await expect(d.locator('.spot-carta')).toHaveCount(5);
+  await d.getByRole('button', { name: /^Beauty/ }).click();
   await expect(d).toBeVisible();
   await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/beauty.mp4');
   await d.getByRole('button', { name: 'Chiudi' }).click();
