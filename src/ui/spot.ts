@@ -2,19 +2,23 @@
 // Raccolte: in reception e a Partner (schermo 3D) i video per pubblico (software house, catene),
 // a Soluzioni le demo per settore.
 // Un settore nuovo = una riga in VIDEO e il suo id in RACCOLTE.casi, più i file in public/video/spot/.
-// Il file si scarica solo quando qualcuno lo apre (preload="none"); chiudendo si ferma.
-export interface Video { titolo: string; etichetta: string; src: string; poster: string }
+// Il video intero arriva in streaming adattivo (HLS) da Cloudflare Stream: originali 1080p, il lettore
+// sceglie la qualità in base alla rete. Safari e iPhone leggono HLS da soli, gli altri con hls.js,
+// caricato solo alla prima apertura. Se lo streaming non parte resta il file locale 720p.
+// Chiudendo si ferma.
+export interface Video { titolo: string; etichetta: string; src: string; poster: string; stream?: string }
 
-const file = (id: string) => ({ src: `/video/spot/${id}.mp4`, poster: `/video/spot/${id}-poster.webp` });
+const STREAM = 'https://customer-v79d0vmd54o9l0yp.cloudflarestream.com';
+const file = (id: string, stream?: string) => ({ src: `/video/spot/${id}.mp4`, poster: `/video/spot/${id}-poster.webp`, stream });
 
 export const VIDEO: Record<string, Video> = {
   'software-house': { titolo: 'Odyra per le software house', etichetta: 'Sono una software house', ...file('software-house') },
-  catene: { titolo: 'Odyra per le aziende con più sedi', etichetta: 'Ho un\'azienda con più sedi', ...file('catene') },
-  beauty: { titolo: 'Beauty: tre casi, dal vivo', etichetta: 'Beauty', ...file('beauty') },
-  fisioterapia: { titolo: 'Fisioterapia e poliambulatori: tre casi, dal vivo', etichetta: 'Fisioterapia e poliambulatori', ...file('fisioterapia') },
-  veterinario: { titolo: 'Veterinario: tre casi, dal vivo', etichetta: 'Veterinario', ...file('veterinario') },
-  dentale: { titolo: 'Dentale: tre casi, dal vivo', etichetta: 'Dentale', ...file('dentale') },
-  automotive: { titolo: 'Automotive: tre casi, dal vivo', etichetta: 'Automotive', ...file('automotive') },
+  catene: { titolo: 'Odyra per le aziende con più sedi', etichetta: 'Ho un\'azienda con più sedi', ...file('catene', 'd64ffc62ac3d1a568b474726cedaba8b') },
+  beauty: { titolo: 'Beauty: tre casi, dal vivo', etichetta: 'Beauty', ...file('beauty', '6634ddebf5be5206e8cd30b2afca889f') },
+  fisioterapia: { titolo: 'Fisioterapia e poliambulatori: tre casi, dal vivo', etichetta: 'Fisioterapia e poliambulatori', ...file('fisioterapia', '4270588bbe01bddd4f5ba6df8d084618') },
+  veterinario: { titolo: 'Veterinario: tre casi, dal vivo', etichetta: 'Veterinario', ...file('veterinario', '06e61cd160bef36cb1eb7eb75534a817') },
+  dentale: { titolo: 'Dentale: tre casi, dal vivo', etichetta: 'Dentale', ...file('dentale', 'edbc13d5b649cc01440889ebc94b1ed4') },
+  automotive: { titolo: 'Automotive: tre casi, dal vivo', etichetta: 'Automotive', ...file('automotive', '8ebbd3a5ce7fc6511a3e2065fd283983') },
 };
 
 export const RACCOLTE: Record<string, { titolo: string; domanda: string; video: string[] }> = {
@@ -24,6 +28,7 @@ export const RACCOLTE: Record<string, { titolo: string; domanda: string; video: 
 };
 
 let dialogo: HTMLDialogElement | null = null;
+let hls: { destroy(): void } | null = null;
 export let spotAperto = false;
 
 function monta() {
@@ -46,6 +51,10 @@ function monta() {
     if (b) riproduci(b.dataset.videoScelto ?? '');
   });
   d.addEventListener('close', () => { v.pause(); spotAperto = false; });
+  v.addEventListener('error', () => { // streaming non raggiungibile: file locale
+    const s = VIDEO[v.dataset.video ?? ''];
+    if (s && v.dataset.sorgente === 'stream') carica(v, s, false);
+  });
   return d;
 }
 
@@ -56,9 +65,30 @@ function riproduci(id: string): boolean {
   dialogo.querySelector('#spot-titolo')!.textContent = s.titolo;
   dialogo.querySelector<HTMLElement>('.spot-scelta')!.hidden = true;
   dialogo.querySelector<HTMLElement>('.spot-video')!.hidden = false;
-  if (!v.src.endsWith(s.src)) { v.poster = s.poster; v.src = s.src; }
-  void v.play().catch(() => {}); // aperto da un clic o dalla voce: l'audio è consentito
+  if (v.dataset.video !== id) { v.dataset.video = id; v.poster = s.poster; carica(v, s, !!s.stream); }
+  else void v.play().catch(() => {});
   return true;
+}
+
+function carica(v: HTMLVideoElement, s: Video, streaming: boolean) {
+  hls?.destroy(); hls = null;
+  v.removeAttribute('src');
+  const parti = () => void v.play().catch(() => {}); // aperto da un clic o dalla voce: l'audio è consentito
+  const id = v.dataset.video;
+  if (!streaming || !s.stream || new URLSearchParams(location.search).has('senzastream')) {
+    v.dataset.sorgente = 'file'; v.src = s.src; parti(); return;
+  }
+  v.dataset.sorgente = 'stream';
+  const url = `${STREAM}/${s.stream}/manifest/video.m3u8`;
+  if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = url; parti(); return; }
+  import('hls.js').then(({ default: Hls }) => {
+    if (v.dataset.video !== id) return; // nel frattempo è stato scelto un altro video
+    if (!Hls.isSupported()) { carica(v, s, false); return; }
+    const h = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
+    hls = h;
+    h.on(Hls.Events.ERROR, (_e, dati) => { if (dati.fatal && hls === h) carica(v, s, false); });
+    h.loadSource(url); h.attachMedia(v); parti();
+  }).catch(() => carica(v, s, false));
 }
 
 function apri() {

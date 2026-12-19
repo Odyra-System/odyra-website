@@ -192,7 +192,7 @@ test('soluzioni: «Guarda le demo per settore» fa scegliere il settore e apre i
   await expect(d.getByRole('heading', { name: 'Scegli il settore' })).toBeVisible();
   await expect(d.locator('.spot-carta')).toHaveCount(5);
   await d.getByRole('button', { name: /^Beauty/ }).click();
-  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/beauty.mp4');
+  await expect(d.locator('video')).toHaveAttribute('data-video', 'beauty');
   await d.getByRole('button', { name: 'Chiudi' }).click();
   await expect(d).toBeHidden();
 });
@@ -204,7 +204,7 @@ test('reception: i due pulsanti aprono il video per le software house e per le a
   const d = page.locator('dialog.spot');
   for (const [nome, file] of [[/software house/, 'software-house'], [/più sedi/, 'catene']] as const) {
     await page.locator('main .azioni').getByRole('button', { name: nome }).click();
-    await expect(d.locator('video')).toHaveAttribute('src', `/video/spot/${file}.mp4`);
+    await expect(d.locator('video')).toHaveAttribute('data-video', file);
     await d.getByRole('button', { name: 'Chiudi' }).click();
     await expect(d).toBeHidden();
   }
@@ -218,7 +218,7 @@ test('partner: «Guarda i video» fa scegliere chi sei, poi parte il video giust
   const d = page.locator('dialog.spot');
   await expect(d.getByRole('heading', { name: 'Chi sei?' })).toBeVisible();
   await d.getByRole('button', { name: /più sedi/ }).click();
-  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/catene.mp4');
+  await expect(d.locator('video')).toHaveAttribute('data-video', 'catene');
   await expect(d.locator('video')).toBeVisible();
 });
 
@@ -239,4 +239,15 @@ test('caricamento: senza 3D la schermata non blocca la pagina', async ({ page })
   await page.goto('/partner/?senza3d');
   await expect(page.locator('#caricamento')).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator('main h1, main h2').first()).toBeVisible();
+});
+
+test('video: con ?senzastream si legge il file locale 720p', async ({ page }) => {
+  await page.goto('/soluzioni/?senzavoce&senzastream');
+  await pronto(page);
+  await arrivato(page, 'soluzioni');
+  await page.getByRole('button', { name: /Guarda le demo per settore/ }).click();
+  const d = page.locator('dialog.spot');
+  await d.getByRole('button', { name: /^Dentale/ }).click();
+  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/dentale.mp4');
+  await expect(d.locator('video')).toHaveAttribute('data-sorgente', 'file');
 });
