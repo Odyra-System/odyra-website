@@ -31,13 +31,12 @@ const QUADRI_CASI: Quadro[] = [
 ];
 
 const SCHEDE: Record<IdPiano, Scheda> = {
-  soluzioni: { robot: [1.9, 1.45, 1.9], opzioni: { cuffie: false, orbita: true }, luce: 0xfff0e0, lucido: 0.3, zone: [{ x: -4.5, z: 7.6, r: 2.6 }],
-    schermo: { pos: [-9.7, 2.2, 7.4], rotY: SX, w: 2.8, anteprima: '/video/spot/soluzioni-anteprima.mp4', poster: '/video/spot/soluzioni-poster.webp', piano: 'soluzioni' } },
+  soluzioni: { robot: [1.9, 1.45, 1.9], opzioni: { cuffie: false, orbita: true }, luce: 0xfff0e0, lucido: 0.3, zone: [{ x: -4.5, z: 7.6, r: 2.6 }] },
   partner: { robot: [-0.8, 1.5, 1.4], opzioni: { cuffie: false }, luce: 0xffd9b0, lucido: 0.35, zone: [{ x: 5.8, z: 6.3, r: 3.0 }],
-    schermo: { pos: [-9.7, 2.05, 2.75], rotY: SX, w: 4.5, anteprima: '/video/spot/partner-anteprima.mp4', poster: '/video/spot/partner-poster.webp', piano: 'partner' } },
+    schermo: { pos: [-9.7, 2.05, 2.75], rotY: SX, w: 4.5, anteprima: '/video/spot/software-house-anteprima.mp4', poster: '/video/spot/software-house-poster.webp', piano: 'partner' } },
   tecnologia: { robot: [0.2, 1.5, 1.8], opzioni: { cuffie: false, aureola: true }, luce: 0xe6f0ff, lucido: 0.25, neon: 0.4 },
   casi: { robot: [1.4, 1.5, 2.0], opzioni: { cuffie: false }, luce: 0xffe8d0, lucido: 0.4, quadri: QUADRI_CASI,
-    schermo: { pos: [2.965, 1.9, 5.0], rotY: DX, w: 2.6, anteprima: '/video/spot/casi-anteprima.mp4', poster: '/video/spot/casi-poster.webp', piano: 'casi' } },
+    schermo: { pos: [2.965, 1.9, 5.0], rotY: DX, w: 2.6, anteprima: '/video/spot/beauty-anteprima.mp4', poster: '/video/spot/beauty-poster.webp', piano: 'casi' } },
 };
 
 export async function costruisci(renderer: THREE.WebGLRenderer, id: IdPiano): Promise<THREE.Group> {

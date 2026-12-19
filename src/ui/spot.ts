@@ -1,9 +1,22 @@
-// Video dei piani: un pannello di vetro sopra la sede con il video completo e l'audio.
+// Video della sede, in un pannello di vetro sopra la scena, con l'audio.
+// Raccolte: in reception e a Partner (schermo 3D) i video per pubblico (software house, catene),
+// a Casi studio le demo per settore.
+// Un settore nuovo = una riga in VIDEO e il suo id in RACCOLTE.casi, più i file in public/video/spot/.
 // Il file si scarica solo quando qualcuno lo apre (preload="none"); chiudendo si ferma.
-export const SPOT: Record<string, { src: string; poster: string; titolo: string }> = {
-  soluzioni: { src: '/video/spot/soluzioni.mp4', poster: '/video/spot/soluzioni-poster.webp', titolo: 'Odyra per le catene' },
-  partner: { src: '/video/spot/partner.mp4', poster: '/video/spot/partner-poster.webp', titolo: 'Odyra per le software house' },
-  casi: { src: '/video/spot/casi.mp4', poster: '/video/spot/casi-poster.webp', titolo: 'Tre casi, dal vivo' },
+export interface Video { titolo: string; etichetta: string; src: string; poster: string }
+
+const file = (id: string) => ({ src: `/video/spot/${id}.mp4`, poster: `/video/spot/${id}-poster.webp` });
+
+export const VIDEO: Record<string, Video> = {
+  'software-house': { titolo: 'Odyra per le software house', etichetta: 'Sono una software house', ...file('software-house') },
+  catene: { titolo: 'Odyra per le aziende con più sedi', etichetta: 'Ho un\'azienda con più sedi', ...file('catene') },
+  beauty: { titolo: 'Beauty: tre casi, dal vivo', etichetta: 'Beauty', ...file('beauty') },
+};
+
+export const RACCOLTE: Record<string, { titolo: string; domanda: string; video: string[] }> = {
+  reception: { titolo: 'Odyra in un video', domanda: 'Chi sei?', video: ['software-house', 'catene'] },
+  partner: { titolo: 'Odyra in un video', domanda: 'Chi sei?', video: ['software-house', 'catene'] },
+  casi: { titolo: 'Le demo per settore', domanda: 'Scegli il settore', video: ['beauty'] },
 };
 
 let dialogo: HTMLDialogElement | null = null;
@@ -18,26 +31,62 @@ function monta() {
       <div><p class="occhiello">Video</p><h2 id="spot-titolo"></h2></div>
       <button type="button" class="prenota-chiudi" aria-label="Chiudi">✕</button>
     </div>
-    <div class="spot-video"><video controls playsinline preload="none"></video></div>`;
+    <div class="spot-scelta" hidden></div>
+    <div class="spot-video" hidden><video controls playsinline preload="none"></video></div>`;
   document.body.appendChild(d);
   const v = d.querySelector('video')!;
   d.querySelector('.prenota-chiudi')!.addEventListener('click', () => d.close());
-  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('click', (e) => {
+    if (e.target === d) { d.close(); return; }
+    const b = (e.target as Element).closest?.<HTMLElement>('[data-video-scelto]');
+    if (b) riproduci(b.dataset.videoScelto ?? '');
+  });
   d.addEventListener('close', () => { v.pause(); spotAperto = false; });
   return d;
 }
 
-/** Apre il video del piano; false se quel piano non ne ha uno. */
-export function apriSpot(piano: string): boolean {
-  const s = SPOT[piano];
-  if (!s) return false;
-  dialogo ??= monta();
+function riproduci(id: string): boolean {
+  const s = VIDEO[id];
+  if (!s || !dialogo) return false;
   const v = dialogo.querySelector('video')!;
   dialogo.querySelector('#spot-titolo')!.textContent = s.titolo;
+  dialogo.querySelector<HTMLElement>('.spot-scelta')!.hidden = true;
+  dialogo.querySelector<HTMLElement>('.spot-video')!.hidden = false;
   if (!v.src.endsWith(s.src)) { v.poster = s.poster; v.src = s.src; }
-  spotAperto = true;
-  dialogo.showModal();
   void v.play().catch(() => {}); // aperto da un clic o dalla voce: l'audio è consentito
+  return true;
+}
+
+function apri() {
+  dialogo ??= monta();
+  spotAperto = true;
+  if (!dialogo.open) dialogo.showModal();
+}
+
+/**
+ * Apre i video del piano. Con `id` parte quel video; senza, se la raccolta ne ha uno solo parte quello,
+ * altrimenti si sceglie. false se il piano non ha video o l'id non è della sua raccolta.
+ */
+export function apriSpot(piano: string, id?: string): boolean {
+  const r = RACCOLTE[piano];
+  if (!r) return false;
+  if (id && !r.video.includes(id)) return false;
+  apri();
+  if (id || r.video.length === 1) return riproduci(id ?? r.video[0]);
+  const d = dialogo!;
+  d.querySelector('video')!.pause();
+  d.querySelector('#spot-titolo')!.textContent = r.domanda;
+  d.querySelector<HTMLElement>('.spot-video')!.hidden = true;
+  const scelta = d.querySelector<HTMLElement>('.spot-scelta')!;
+  scelta.hidden = false;
+  scelta.replaceChildren(...r.video.map((vid) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'spot-carta'; b.dataset.videoScelto = vid;
+    const img = document.createElement('img'); img.src = VIDEO[vid].poster; img.alt = '';
+    const t = document.createElement('span'); t.textContent = VIDEO[vid].etichetta;
+    b.append(img, t);
+    return b;
+  }));
   return true;
 }
 
@@ -46,6 +95,6 @@ export function montaSpot() {
     const b = (e.target as Element).closest?.<HTMLElement>('[data-spot]');
     if (!b) return;
     e.preventDefault();
-    apriSpot(b.dataset.spot ?? '');
+    apriSpot(b.dataset.spot ?? '', b.dataset.video || undefined);
   });
 }

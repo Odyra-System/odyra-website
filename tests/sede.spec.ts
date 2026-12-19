@@ -187,27 +187,44 @@ test('casi: schermo con l\'anteprima e «Guarda la demo» apre il video senza us
   await page.goto('/casi/?senzavoce');
   await pronto(page);
   await arrivato(page, 'casi');
-  await page.getByRole('button', { name: /Guarda la demo/ }).click();
+  await page.getByRole('button', { name: /Guarda le demo/ }).click();
   const d = page.locator('dialog.spot');
   await expect(d).toBeVisible();
-  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/casi.mp4');
+  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/beauty.mp4');
   await d.getByRole('button', { name: 'Chiudi' }).click();
   await expect(d).toBeHidden();
 });
 
-for (const piano of ['soluzioni', 'partner']) {
-  test(`${piano}: «Guarda il video» apre lo spot del piano`, async ({ page }) => {
-    await page.goto(`/${piano}/?senzavoce`);
-    await pronto(page);
-    await arrivato(page, piano);
-    await page.getByRole('button', { name: /Guarda il video/ }).click();
-    const d = page.locator('dialog.spot');
-    await expect(d).toBeVisible();
-    await expect(d.locator('video')).toHaveAttribute('src', `/video/spot/${piano}.mp4`);
+test('reception: i due pulsanti aprono il video per le software house e per le aziende con più sedi', async ({ page }) => {
+  await page.goto('/reception/?senzavoce');
+  await pronto(page);
+  await arrivato(page, 'reception');
+  const d = page.locator('dialog.spot');
+  for (const [nome, file] of [[/software house/, 'software-house'], [/più sedi/, 'catene']] as const) {
+    await page.locator('main .azioni').getByRole('button', { name: nome }).click();
+    await expect(d.locator('video')).toHaveAttribute('src', `/video/spot/${file}.mp4`);
     await d.getByRole('button', { name: 'Chiudi' }).click();
     await expect(d).toBeHidden();
-  });
-}
+  }
+});
+
+test('partner: «Guarda i video» fa scegliere chi sei, poi parte il video giusto', async ({ page }) => {
+  await page.goto('/partner/?senzavoce');
+  await pronto(page);
+  await arrivato(page, 'partner');
+  await page.getByRole('button', { name: /Guarda i video/ }).click();
+  const d = page.locator('dialog.spot');
+  await expect(d.getByRole('heading', { name: 'Chi sei?' })).toBeVisible();
+  await d.getByRole('button', { name: /più sedi/ }).click();
+  await expect(d.locator('video')).toHaveAttribute('src', '/video/spot/catene.mp4');
+  await expect(d.locator('video')).toBeVisible();
+});
+
+test('soluzioni: nessun video al piano', async ({ page }) => {
+  await page.goto('/soluzioni/?senzavoce');
+  await pronto(page);
+  await expect(page.locator('[data-spot]')).toHaveCount(0);
+});
 
 test('caricamento: la schermata copre la sede finché il 3D non è pronto, poi sparisce', async ({ page }) => {
   await page.goto('/partner/?senzavoce');

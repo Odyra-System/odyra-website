@@ -179,6 +179,19 @@ async function avvia() {
   motore.continuo = parametri.has('continuo');
 
   avanzamento(90);
+  // un clic (o tocco) su uno schermo 3D apre i video del suo piano
+  const raggio = new THREE.Raycaster();
+  motore.renderer.domElement.addEventListener('click', (e) => {
+    const r = motore.renderer.domElement.getBoundingClientRect();
+    raggio.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), motore.camera);
+    const schermi: THREE.Object3D[] = [];
+    scena.traverse((o) => { if (o.userData.spot && o.parent?.visible !== false) schermi.push(o); });
+    const h = raggio.intersectObjects(schermi, true)[0];
+    let o: THREE.Object3D | null = h?.object ?? null;
+    while (o && !o.userData.spot) o = o.parent;
+    if (o && o.userData.spot === document.body.dataset.stanza) apriSpot(o.userData.spot);
+  });
+
   await regista.posizionaSubito(partenza);
   avanzamento(94);
   await pPanorama;
@@ -190,6 +203,19 @@ async function avvia() {
   // ganci per i test automatici e per le misure
   Object.assign(window, {
     __motore: parametri.has('debug') ? motore : undefined,
+    // solo con ?debug: punto e normale della superficie sotto un punto dello schermo (x,y in -1..1)
+    __raggio: parametri.has('debug') ? (x: number, y: number) => {
+      const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x, y), motore.camera);
+      const h = rc.intersectObjects(scena.children, true).find((i) => i.object.visible && i.face);
+      if (!h) return null;
+      const n = h.face!.normal.clone().transformDirection(h.object.matrixWorld);
+      const loc = (h.object.parent ?? scena).worldToLocal(h.point.clone());
+      return { p: h.point.toArray().map((v) => +v.toFixed(2)), n: n.toArray().map((v) => +v.toFixed(2)), nome: h.object.name, loc: loc.toArray().map((v) => +v.toFixed(2)) };
+    } : undefined,
+    __proietta: parametri.has('debug') ? (x: number, y: number, z: number) => {
+      const v = new THREE.Vector3(x, y, z).project(motore.camera);
+      return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)];
+    } : undefined,
     __sede: {
       stanza: () => regista.stanza,
       piano: () => regista.piano,
@@ -247,7 +273,7 @@ function montaVoce(): Voce {
       const b = document.querySelector<HTMLElement>('.cta-demo');
       b?.click(); return Boolean(b);
     },
-    mostraSpot: () => apriSpot(document.body.dataset.stanza ?? ''),
+    mostraSpot: (video) => apriSpot(document.body.dataset.stanza ?? '', video),
     stato: (st) => {
       barra?.classList.toggle('attiva', st === 'ascolta' || st === 'parla' || st === 'pensa');
       const chi = ROBOT[document.body.dataset.stanza ?? ''] ?? 'Vera';

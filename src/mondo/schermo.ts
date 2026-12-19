@@ -19,6 +19,7 @@ export function aggiungiSchermo(g: THREE.Object3D, s: Schermo) {
   const gruppo = new THREE.Group();
   gruppo.add(cornice, tela);
   gruppo.position.set(...s.pos); gruppo.rotation.y = s.rotY; gruppo.name = 'schermo';
+  gruppo.userData.spot = s.piano; // un clic sullo schermo apre i video del piano (main.ts)
   gruppo.translateZ(0.06); // staccato dalla parete
   g.add(gruppo);
 

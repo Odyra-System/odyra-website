@@ -6,7 +6,7 @@ export type Azioni = {
   vaiAlPiano: (piano: string) => boolean;
   mostraSezione: (sezione: string) => boolean;
   apriCalendario: () => boolean;
-  mostraSpot: () => boolean;
+  mostraSpot: (video?: string) => boolean;
   stato: (s: 'spenta' | 'collego' | 'ascolta' | 'pensa' | 'parla' | 'errore') => void;
   /** testo di quello che il robot sta dicendo (cresce mentre parla) */
   testo: (t: string) => void;
@@ -97,7 +97,7 @@ export class Voce {
     rpc('vai_al_piano', (d) => this.azioni.vaiAlPiano(d.piano));
     rpc('mostra_sezione', (d) => this.azioni.mostraSezione(d.sezione));
     rpc('apri_calendario', () => this.azioni.apriCalendario());
-    rpc('mostra_spot', () => this.azioni.mostraSpot());
+    rpc('mostra_spot', (d) => this.azioni.mostraSpot(typeof d.video === 'string' && d.video ? d.video : undefined));
   }
 
   /** L'agente entra nella stanza qualche istante dopo il visitatore: lo si aspetta (massimo 10 s). */
