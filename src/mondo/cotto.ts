@@ -14,8 +14,22 @@ export const NEON = 0.6;
 const COTTI = ['pav', 'guscio', 'arredi'] as const;
 const acciaio = new THREE.MeshStandardMaterial({ name: 'acciaio', color: 0xc4cad3, metalness: 1, roughness: 0.28, envMapIntensity: 0.6 });
 
+// la decompressione della geometria in due worker, non sul filo principale (niente scatti camminando)
+MeshoptDecoder.useWorkers?.(2);
+
+// Gli atlanti (fino a 4096 px) si decodificano fuori dal filo principale con createImageBitmap:
+// con TextureLoader la decodifica avveniva al primo caricamento sulla GPU, fino a 300 ms fermi (misura 19/12).
 async function caricaTexture(url: string) {
-  const t = await new THREE.TextureLoader().loadAsync(url);
+  let t: THREE.Texture;
+  if (typeof createImageBitmap === 'function') {
+    const loader = new THREE.ImageBitmapLoader();
+    loader.setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    loader.setCrossOrigin('anonymous');
+    t = new THREE.Texture(await loader.loadAsync(url));
+    t.needsUpdate = true;
+  } else {
+    t = await new THREE.TextureLoader().loadAsync(url);
+  }
   t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
