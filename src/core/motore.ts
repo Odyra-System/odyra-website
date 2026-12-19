@@ -21,6 +21,8 @@ export class Motore {
   suFotogramma: ((dtMs: number) => void) | null = null;
   // bagliore (bloom) solo su logo, finestre e luci ciano: soglia alta, metà risoluzione
   private composer: EffectComposer | null = null;
+  /** dove si disegna la scena: il buffer del bagliore se c'è (shader diversi: niente tone mapping), altrimenti lo schermo */
+  get bersaglioScena(): THREE.WebGLRenderTarget | null { return this.composer ? this.composer.readBuffer : null; }
   private bagliore: UnrealBloomPass | null = null;
 
   constructor(contenitore: HTMLElement, profilo: Profilo) {

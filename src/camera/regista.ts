@@ -103,7 +103,12 @@ export class Regista {
     const visibili = this.m.scena.children.filter((c) => c.visible && c.name.startsWith('piano-'));
     for (const c of visibili) c.visible = false;
     grp.visible = true;
+    // si compila per il bersaglio vero del disegno: con il bagliore la scena va in un buffer, senza
+    // tone mapping, e quegli shader sono diversi da quelli per lo schermo (misura 19/12: reception)
+    const rtPrima = r.getRenderTarget();
+    r.setRenderTarget(this.m.bersaglioScena);
     const pronto = r.compileAsync(this.m.scena, this.m.camera); // la compilazione parte qui, sincrona
+    r.setRenderTarget(rtPrima);
     grp.visible = false;
     for (const c of visibili) c.visible = true;
     const texture = new Set<THREE.Texture>();
