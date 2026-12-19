@@ -12,7 +12,7 @@ import { Voce as LivelloVoce } from './personaggio/voce';
 import { Voce } from './voce/voce';
 import { Overlay } from './ui/overlay';
 import { montaPrenota } from './ui/prenota';
-import { montaSpot, apriSpot } from './ui/spot';
+import { montaSpot, apriSpot, ascoltatoriSpot } from './ui/spot';
 import { STANZE, stanzaDaPercorso, type IdStanza } from './config/stanze';
 import { Robottino, type Stato } from './personaggio/robottino';
 import { passoAnimati } from './core/animati';
@@ -46,6 +46,7 @@ async function avvia() {
   document.documentElement.classList.add('con-3d');
   statoRiflessi.attivi = profilo.riflessi;
   const motore = new Motore(document.getElementById('scena')!, profilo);
+  ascoltatoriSpot.push((aperto) => { motore.sospeso = aperto; }); // video aperto: il 3D si ferma e lascia la scheda video al video
   const { scena } = motore;
 
   const cielo = montaCielo(scena, motore.renderer);
@@ -290,6 +291,7 @@ function montaVoce(): Voce {
       livello = l; Robottino.agente.livello = (dt) => l.livello(dt);
     },
   });
+  ascoltatoriSpot.push((aperto) => void voce.pausa(aperto)); // video aperto: il robot tace e non ascolta
   tasto?.addEventListener('click', () => {
     if (!voce.disponibile) { dici('La voce arriva a brevissimo. Intanto scorri i pannelli con le frecce.', false); return; }
     // dopo una domanda scritta la voce è collegata ma muta: il tasto accende il microfono, non chiude

@@ -30,6 +30,9 @@ export const RACCOLTE: Record<string, { titolo: string; domanda: string; video: 
 let dialogo: HTMLDialogElement | null = null;
 let hls: { destroy(): void } | null = null;
 export let spotAperto = false;
+/** chi deve sapere che un video è aperto o chiuso (main.ts: ferma il 3D e zittisce l'assistente) */
+export const ascoltatoriSpot: ((aperto: boolean) => void)[] = [];
+const avvisa = (aperto: boolean) => { for (const f of ascoltatoriSpot) f(aperto); };
 
 function monta() {
   const d = document.createElement('dialog');
@@ -50,7 +53,7 @@ function monta() {
     const b = (e.target as Element).closest?.<HTMLElement>('[data-video-scelto]');
     if (b) riproduci(b.dataset.videoScelto ?? '');
   });
-  d.addEventListener('close', () => { v.pause(); spotAperto = false; });
+  d.addEventListener('close', () => { v.pause(); spotAperto = false; avvisa(false); });
   v.addEventListener('error', () => { // streaming non raggiungibile: file locale
     const s = VIDEO[v.dataset.video ?? ''];
     if (s && v.dataset.sorgente === 'stream') carica(v, s, false);
@@ -80,11 +83,19 @@ function carica(v: HTMLVideoElement, s: Video, streaming: boolean) {
   }
   v.dataset.sorgente = 'stream';
   const url = `${STREAM}/${s.stream}/manifest/video.m3u8`;
-  if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = url; parti(); return; }
+  // Dove c'è MSE (PC, Android) si usa hls.js: il lettore HLS nativo di Chrome, provato il 19/12 sul PC
+  // di Riccardo, restava a 240p e perdeva 36 fotogrammi su 56. Il nativo solo dove manca MSE (iPhone).
   import('hls.js').then(({ default: Hls }) => {
     if (v.dataset.video !== id) return; // nel frattempo è stato scelto un altro video
-    if (!Hls.isSupported()) { carica(v, s, false); return; }
-    const h = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
+    if (!Hls.isSupported()) {
+      if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = url; parti(); } else carica(v, s, false);
+      return;
+    }
+    const h = new Hls({
+      capLevelToPlayerSize: true, // non più pixel di quanti ne mostra il riquadro
+      abrEwmaDefaultEstimate: 6_000_000, // parte supponendo una rete buona: niente avvio a 240p
+      maxBufferLength: 30,
+    });
     hls = h;
     h.on(Hls.Events.ERROR, (_e, dati) => { if (dati.fatal && hls === h) carica(v, s, false); });
     h.loadSource(url); h.attachMedia(v); parti();
@@ -92,9 +103,10 @@ function carica(v: HTMLVideoElement, s: Video, streaming: boolean) {
 }
 
 function apri() {
+  void import('hls.js').catch(() => {}); // il lettore arriva mentre si sceglie il video
   dialogo ??= monta();
   spotAperto = true;
-  if (!dialogo.open) dialogo.showModal();
+  if (!dialogo.open) { dialogo.showModal(); avvisa(true); }
 }
 
 /**

@@ -82,14 +82,19 @@ export class Motore {
   togli(c: Compito) { this.compiti.delete(c); }
   richiediRender() { this.daRendere = true; this.sveglia(); }
 
+  /** sospeso: niente fotogrammi (un video aperto sopra la scena ha tutta la scheda video per sé) */
+  private fermo = false;
+  set sospeso(v: boolean) { this.fermo = v; if (!v) { this.ultimo = 0; this.richiediRender(); } }
+
   sveglia() {
-    if (this.programmato || document.hidden) return;
+    if (this.programmato || document.hidden || this.fermo) return;
     this.programmato = true;
     requestAnimationFrame((t) => this.fotogramma(t));
   }
 
   private fotogramma(t: number) {
     this.programmato = false;
+    if (this.fermo) return;
     const dtMs = this.ultimo ? Math.min(t - this.ultimo, 100) : 16.7;
     this.ultimo = t;
     for (const c of [...this.compiti]) if (c(dtMs / 1000)) this.compiti.delete(c);

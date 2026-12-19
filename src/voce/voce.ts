@@ -27,7 +27,23 @@ export class Voce {
   // piano da cui parte la visita (pagina aperta direttamente su un piano): l'agente prende subito quel robot
   private pianoAttuale = location.pathname.split('/').filter(Boolean)[0] || 'reception';
 
+  private inPausa = false;
+  private micPrima = false;
+
   constructor(private azioni: Azioni) {}
+
+  /** Video aperto: il robot tace e non ascolta (Riccardo 19/12). Chiuso il video, il microfono torna com'era. */
+  async pausa(on: boolean) {
+    if (on === this.inPausa) return;
+    this.inPausa = on;
+    for (const el of document.querySelectorAll<HTMLMediaElement>('[data-voce="agente"]')) el.muted = on;
+    const lp = this.room?.localParticipant;
+    if (!lp) return;
+    if (on) {
+      this.micPrima = lp.isMicrophoneEnabled;
+      if (this.micPrima) await lp.setMicrophoneEnabled(false);
+    } else if (this.micPrima) await lp.setMicrophoneEnabled(true);
+  }
 
   get disponibile() { return Boolean(BIGLIETTO); }
   get attiva() { return this.room !== null; }
@@ -57,7 +73,7 @@ export class Voce {
       this.registra(room);
       room.on(RoomEvent.TrackSubscribed, (t: RemoteTrack) => {
         if (t.kind !== Track.Kind.Audio) return;
-        const el = t.attach(); el.dataset.voce = 'agente'; document.body.appendChild(el);
+        const el = t.attach(); el.dataset.voce = 'agente'; el.muted = this.inPausa; document.body.appendChild(el);
         this.azioni.traccia(t.mediaStreamTrack);
       });
       room.on(RoomEvent.ParticipantAttributesChanged, (_c, p) => {
