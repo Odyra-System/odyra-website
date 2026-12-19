@@ -122,6 +122,20 @@ export class Regista {
       r.initTexture(t);
     }
     await pronto;
+    // un giro di prova invisibile (sei viste da 16 px dal centro del piano): carica le geometrie e
+    // compila le varianti che nascono solo disegnando, come quelle del riflesso del pavimento
+    await new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 60); });
+    const rt = new THREE.WebGLCubeRenderTarget(16);
+    const cc = new THREE.CubeCamera(0.1, 60, rt);
+    cc.position.set(0, 1.6, -1.5); // centro dei piani (x -10..10, z -10..7)
+    const prima = this.m.scena.children.filter((c) => c.visible && c.name.startsWith('piano-'));
+    for (const c of prima) c.visible = false;
+    grp.visible = true;
+    try { cc.update(r, this.m.scena); } finally {
+      grp.visible = false;
+      for (const c of prima) c.visible = true;
+      rt.dispose();
+    }
   }
 
   private mostraPiano(n: number) {
