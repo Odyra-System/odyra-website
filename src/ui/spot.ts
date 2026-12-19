@@ -12,7 +12,7 @@ const STREAM = 'https://customer-v79d0vmd54o9l0yp.cloudflarestream.com';
 const file = (id: string, stream?: string) => ({ src: `/video/spot/${id}.mp4`, poster: `/video/spot/${id}-poster.webp`, stream });
 
 export const VIDEO: Record<string, Video> = {
-  'software-house': { titolo: 'Odyra per le software house', etichetta: 'Sono una software house', ...file('software-house') },
+  'software-house': { titolo: 'Odyra per le software house', etichetta: 'Sono una software house', ...file('software-house', 'deb4eda6bd4354da6b82280f11050db8') },
   catene: { titolo: 'Odyra per le aziende con più sedi', etichetta: 'Ho un\'azienda con più sedi', ...file('catene', 'd64ffc62ac3d1a568b474726cedaba8b') },
   beauty: { titolo: 'Beauty: tre casi, dal vivo', etichetta: 'Beauty', ...file('beauty', '6634ddebf5be5206e8cd30b2afca889f') },
   fisioterapia: { titolo: 'Fisioterapia e poliambulatori: tre casi, dal vivo', etichetta: 'Fisioterapia e poliambulatori', ...file('fisioterapia', '4270588bbe01bddd4f5ba6df8d084618') },
